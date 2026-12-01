@@ -17,7 +17,7 @@ import (
 
 const (
 	AppName    = "SRE Network Discovery"
-	AppVersion = "2.1.0"
+	AppVersion = "2.2.0"
 )
 
 func printBanner() {

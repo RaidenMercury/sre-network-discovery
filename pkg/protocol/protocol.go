@@ -22,6 +22,8 @@ type DiscoveryResult struct {
 	ChassisID         string `json:"chassis_id"`
 	SystemDescription string `json:"system_description"`
 	SourceMAC         string `json:"source_mac"`
+	NeighborType      string `json:"neighbor_type,omitempty"`
+	IsPhone           bool   `json:"is_phone,omitempty"`
 }
 
 type PacketEnvelope struct {
@@ -117,6 +119,7 @@ func ParseLLDP(data []byte) *DiscoveryResult {
 
 	offset := env.Offset
 	var mgmtAddrs []string
+	seenLLDPMEDVoice := false
 
 	for offset+2 <= len(data) {
 		hdr := binary.BigEndian.Uint16(data[offset : offset+2])
@@ -154,6 +157,25 @@ func ParseLLDP(data []byte) *DiscoveryResult {
 			res.SwitchName = sanitizeASCII(body)
 		case 6:
 			res.SystemDescription = sanitizeASCII(body)
+		case 7:
+			// System Capabilities TLV (IEEE 802.1AB 9.5.8): Supported (2 bytes) + Enabled (2 bytes)
+			if len(body) >= 4 {
+				supportedCaps := binary.BigEndian.Uint16(body[0:2])
+				enabledCaps := binary.BigEndian.Uint16(body[2:4])
+				if enabledCaps == 0 {
+					enabledCaps = supportedCaps
+				}
+				if enabledCaps&0x0020 != 0 {
+					res.IsPhone = true
+					res.NeighborType = "phone"
+				} else if enabledCaps&0x0004 != 0 {
+					res.NeighborType = "switch"
+				} else if enabledCaps&0x0010 != 0 {
+					res.NeighborType = "router"
+				} else if enabledCaps&0x0008 != 0 {
+					res.NeighborType = "ap"
+				}
+			}
 		case 8:
 			// Management Address TLV (IEEE 802.1AB 9.5.9)
 			// body[0] = Address length (k)
@@ -186,22 +208,34 @@ func ParseLLDP(data []byte) *DiscoveryResult {
 				} else if oui == "00-12-BB" && subtype == 2 && len(body) >= 8 {
 					// LLDP-MED Network Policy (ANSI/TIA-1057)
 					appType := body[4]
-					if appType == 1 || (appType == 5 && res.VoiceVLAN == 0) {
+					unknown := (body[5] & 0x80) != 0
+					if !unknown {
 						tagged := (body[5] & 0x40) != 0
-						vlanID := (int(body[6]) << 4) | (int(body[7]) >> 4)
-						cos := (int(body[7]) >> 1) & 0x07
-						if vlanID > 0 && vlanID < 4095 {
-							res.VoiceVLAN = vlanID
-							res.VoiceTagged = tagged
-							res.VoiceCoS = cos
-							res.VoiceVLANSource = "LLDP-MED"
+						vlanID := (int(binary.BigEndian.Uint16(body[5:7])) & 0x1FFE) >> 1
+						cos := (int(binary.BigEndian.Uint16(body[6:8])) & 0x01C0) >> 6
+						if tagged && vlanID > 0 && vlanID < 4095 {
+							if appType == 1 {
+								res.VoiceVLAN = vlanID
+								res.VoiceTagged = tagged
+								res.VoiceCoS = cos
+								res.VoiceVLANSource = "LLDP-MED"
+								seenLLDPMEDVoice = true
+							} else if appType == 5 && !seenLLDPMEDVoice && res.VoiceVLANSource != "LLDP-MED" {
+								res.VoiceVLAN = vlanID
+								res.VoiceTagged = tagged
+								res.VoiceCoS = cos
+								res.VoiceVLANSource = "LLDP-MED"
+							}
 						}
 					}
 				} else if oui == "00-E0-FC" && subtype == 3 && len(body) >= 6 && res.VoiceVLAN == 0 {
-					// Huawei Voice VLAN TLV
-					res.VoiceVLAN = int(binary.BigEndian.Uint16(body[4:6]))
-					res.VoiceTagged = true
-					res.VoiceVLANSource = "Huawei-LLDP"
+					// Huawei Voice VLAN TLV (low-confidence fallback; never overwrites LLDP-MED)
+					vlan := int(binary.BigEndian.Uint16(body[4:6]) & 0x0FFF)
+					if vlan > 0 && vlan < 4095 {
+						res.VoiceVLAN = vlan
+						res.VoiceTagged = true
+						res.VoiceVLANSource = "Huawei-LLDP"
+					}
 				}
 			}
 		}
@@ -239,6 +273,8 @@ func ParseLLDP(data []byte) *DiscoveryResult {
 			res.SwitchName = fmt.Sprintf("Switch (%s)", env.SrcMAC)
 		}
 	}
+
+	applyPhoneFallbackHeuristic(res)
 
 	return res
 }
@@ -353,6 +389,19 @@ func ParseCDP(data []byte) *DiscoveryResult {
 			addrs = append(addrs, parsed...)
 		case 0x0003:
 			res.Port = sanitizeASCII(body)
+		case 0x0004:
+			// CDP Capabilities (4 bytes)
+			if len(body) >= 4 {
+				caps := binary.BigEndian.Uint32(body[0:4])
+				if caps&0x0080 != 0 {
+					res.IsPhone = true
+					res.NeighborType = "phone"
+				} else if caps&0x0008 != 0 {
+					res.NeighborType = "switch"
+				} else if caps&0x0001 != 0 {
+					res.NeighborType = "router"
+				}
+			}
 		case 0x0005:
 			res.SystemDescription = sanitizeASCII(body)
 		case 0x0006:
@@ -364,21 +413,11 @@ func ParseCDP(data []byte) *DiscoveryResult {
 		case 0x000E:
 			// Cisco VoIP VLAN Reply: Appliance Type (1 byte) + VLAN ID (2 bytes)
 			if len(body) >= 3 {
-				vlan := int(binary.BigEndian.Uint16(body[1:3]))
+				vlan := int(binary.BigEndian.Uint16(body[1:3]) & 0x0FFF)
 				if vlan > 0 && vlan < 4095 {
 					res.VoiceVLAN = vlan
 					res.VoiceTagged = true
 					res.VoiceVLANSource = "CDP-VoIP"
-				}
-			}
-		case 0x000C:
-			// Cisco Appliance VLAN-ID: VLAN ID (2 bytes)
-			if len(body) >= 2 && res.VoiceVLAN == 0 {
-				vlan := int(binary.BigEndian.Uint16(body[0:2]))
-				if vlan > 0 && vlan < 4095 {
-					res.VoiceVLAN = vlan
-					res.VoiceTagged = true
-					res.VoiceVLANSource = "CDP-Appliance"
 				}
 			}
 		}
@@ -394,7 +433,30 @@ func ParseCDP(data []byte) *DiscoveryResult {
 		res.SwitchIP = addrs[0]
 	}
 
+	applyPhoneFallbackHeuristic(res)
+
 	return res
+}
+
+// applyPhoneFallbackHeuristic detects IP phones when capability TLVs are absent.
+func applyPhoneFallbackHeuristic(res *DiscoveryResult) {
+	if res.IsPhone || res.NeighborType != "" {
+		return
+	}
+	nameUpper := strings.ToUpper(strings.TrimSpace(res.SwitchName))
+	if strings.HasPrefix(nameUpper, "SEP") {
+		res.IsPhone = true
+		res.NeighborType = "phone"
+		return
+	}
+	combined := strings.ToLower(res.Model + " " + res.SystemDescription)
+	for _, kw := range []string{"ip phone", "yealink", "polycom", "grandstream", "fanvil", "avaya", "cisco cp-"} {
+		if strings.Contains(combined, kw) {
+			res.IsPhone = true
+			res.NeighborType = "phone"
+			return
+		}
+	}
 }
 
 func parseCDPAddresses(data []byte) []string {

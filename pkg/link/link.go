@@ -133,6 +133,28 @@ func GetEligibleAdapters() ([]AdapterInfo, error) {
 	return results, nil
 }
 
+// CheckCarrier verifica en <1ms si el enlace físico (Carrier) del adaptador está activo,
+// sin ejecutar sondeos bloqueantes de Gateway, DNS ni TLS.
+func CheckCarrier(adapterName string) (bool, string) {
+	if adapterName == "" {
+		eligible, _ := GetEligibleAdapters()
+		if len(eligible) > 0 {
+			return eligible[0].IsUp, eligible[0].Name
+		}
+		return false, ""
+	}
+	allIfaces, err := net.Interfaces()
+	if err != nil {
+		return false, adapterName
+	}
+	for i := range allIfaces {
+		if strings.EqualFold(allIfaces[i].Name, adapterName) {
+			return allIfaces[i].Flags&net.FlagUp != 0, allIfaces[i].Name
+		}
+	}
+	return false, adapterName
+}
+
 func ValidateLink(adapterName string, checkSecureEndpoint string) *LinkValidation {
 	res := &LinkValidation{
 		AdapterName: adapterName,
@@ -263,6 +285,7 @@ func probeSecureChannel(endpoint string) bool {
 		Timeout: 2 * time.Second,
 		Transport: &http.Transport{
 			TLSClientConfig: &tls.Config{
+				MinVersion:         tls.VersionTLS12,
 				InsecureSkipVerify: false,
 			},
 		},

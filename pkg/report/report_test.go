@@ -215,4 +215,54 @@ func TestInventoryVoiceVLANAndVerdict(t *testing.T) {
 	}
 }
 
+func TestInventoryIsPhoneVerdictAndMarkdown(t *testing.T) {
+	tmpDir, err := os.MkdirTemp("", "sre_phone_test_*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(tmpDir)
+
+	inv := NewInventory()
+	inv.MergeDevice(protocol.DiscoveryResult{
+		Protocol:     "LLDP",
+		SwitchName:   "SEP001122334455",
+		Port:         "Port 1",
+		VLAN:         10,
+		Model:        "Cisco IP Phone 8841",
+		NeighborType: "phone",
+		IsPhone:      true,
+	}, "Ethernet", "18-66-DA-34-6B-78")
+
+	if len(inv.Devices) != 1 {
+		t.Fatalf("expected 1 device, got %d", len(inv.Devices))
+	}
+	dev := inv.Devices[0]
+	if !dev.IsPhone || dev.NeighborType != "phone" {
+		t.Errorf("expected IsPhone=true NeighborType=phone, got IsPhone=%v NeighborType=%q", dev.IsPhone, dev.NeighborType)
+	}
+	if dev.Verdict != "WARN" {
+		t.Errorf("expected Verdict WARN, got %s", dev.Verdict)
+	}
+	expectedReason := "Teléfono IP detectado — bloquea LLDP del switch. Conecte directo a la roseta/uplink"
+	if dev.VerdictReason != expectedReason {
+		t.Errorf("expected VerdictReason %q, got %q", expectedReason, dev.VerdictReason)
+	}
+
+	mdPath := filepath.Join(tmpDir, "phone.md")
+	if err := inv.SaveMarkdown(mdPath); err != nil {
+		t.Fatalf("failed to save Markdown: %v", err)
+	}
+	mdBytes, err := os.ReadFile(mdPath)
+	if err != nil {
+		t.Fatalf("failed to read Markdown: %v", err)
+	}
+	mdContent := string(mdBytes)
+	if !strings.Contains(mdContent, "Tipo de vecino: phone") {
+		t.Errorf("expected NeighborType in markdown, got:\n%s", mdContent)
+	}
+	if !strings.Contains(mdContent, "ADVERTENCIA VOIP") {
+		t.Errorf("expected phone warning in markdown, got:\n%s", mdContent)
+	}
+}
+
 

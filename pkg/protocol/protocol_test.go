@@ -239,10 +239,9 @@ func TestParseLLDPMEDVoiceVLAN(t *testing.T) {
 	putTLV(5, []byte("SW-MED-CORE"))
 	// LLDP IEEE PVID (Data VLAN 30)
 	putTLV(127, []byte{0x00, 0x80, 0xC2, 1, 0, 30})
-	// LLDP-MED Network Policy: OUI 00-12-BB, Subtype 2, App 1 (Voice), Tagged 0x40, VLAN 130 ((0x08<<4) | (0x20>>4)), CoS 5
-	// VLAN 130 = 0x082
-	// byte 6 = 0x08, byte 7 = (0x2 << 4) | (5 << 1) = 0x20 | 0x0A = 0x2A
-	putTLV(127, []byte{0x00, 0x12, 0xBB, 2, 1, 0x40, 0x08, 0x2A})
+	// LLDP-MED Network Policy: OUI 00-12-BB, Subtype 2, App 1 (Voice), Tagged 1 (U=0), VLAN 130, CoS 5, DSCP 46
+	// ANSI/TIA-1057 layout: byte 5 = (U<<7)|(T<<6)|(VLAN>>7) = 0x41, byte 6 = ((VLAN&0x7F)<<1)|(CoS>>2) = 0x05, byte 7 = ((CoS&0x03)<<6)|DSCP = 0x6E
+	putTLV(127, []byte{0x00, 0x12, 0xBB, 2, 1, 0x41, 0x05, 0x6E})
 
 	res := ParseLLDP(packet[:offset])
 	if res == nil {
@@ -262,6 +261,176 @@ func TestParseLLDPMEDVoiceVLAN(t *testing.T) {
 	}
 	if res.VoiceVLANSource != "LLDP-MED" {
 		t.Errorf("expected VoiceVLANSource LLDP-MED, got %s", res.VoiceVLANSource)
+	}
+}
+
+func buildLLDPTestPacket(tlvs ...struct {
+	t int
+	b []byte
+}) []byte {
+	packet := make([]byte, 512)
+	copy(packet[0:6], []byte{0x01, 0x80, 0xC2, 0x00, 0x00, 0x0E})
+	copy(packet[6:12], []byte{0x00, 0x11, 0x22, 0x33, 0x44, 0x55})
+	binary.BigEndian.PutUint16(packet[12:14], 0x88CC)
+	offset := 14
+	for _, tlv := range tlvs {
+		hdr := uint16(tlv.t<<9) | uint16(len(tlv.b)&0x01FF)
+		binary.BigEndian.PutUint16(packet[offset:offset+2], hdr)
+		offset += 2
+		copy(packet[offset:], tlv.b)
+		offset += len(tlv.b)
+	}
+	return packet[:offset]
+}
+
+func TestParseLLDPMEDNetworkPolicyCases(t *testing.T) {
+	type tlv struct {
+		t int
+		b []byte
+	}
+
+	t.Run("Voice VLAN 206 Tagged CoS 5 DSCP 46", func(t *testing.T) {
+		pkt := buildLLDPTestPacket(
+			tlv{1, []byte{4, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55}},
+			tlv{2, append([]byte{5}, []byte("Gi1/0/1")...)},
+			tlv{5, []byte("SW-VOICE-206")},
+			tlv{127, []byte{0x00, 0x12, 0xBB, 2, 1, 0x41, 0x9D, 0x6E}},
+		)
+		res := ParseLLDP(pkt)
+		if res == nil {
+			t.Fatal("expected non-nil result")
+		}
+		if res.VoiceVLAN != 206 || !res.VoiceTagged || res.VoiceCoS != 5 || res.VoiceVLANSource != "LLDP-MED" {
+			t.Fatalf("unexpected voice result: VLAN=%d Tagged=%v CoS=%d Source=%s", res.VoiceVLAN, res.VoiceTagged, res.VoiceCoS, res.VoiceVLANSource)
+		}
+	})
+
+	t.Run("Voice VLAN 210 Tagged CoS 5 DSCP 46", func(t *testing.T) {
+		pkt := buildLLDPTestPacket(
+			tlv{1, []byte{4, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55}},
+			tlv{2, append([]byte{5}, []byte("Gi1/0/2")...)},
+			tlv{5, []byte("SW-VOICE-210")},
+			tlv{127, []byte{0x00, 0x12, 0xBB, 2, 1, 0x41, 0xA5, 0x6E}},
+		)
+		res := ParseLLDP(pkt)
+		if res == nil {
+			t.Fatal("expected non-nil result")
+		}
+		if res.VoiceVLAN != 210 || !res.VoiceTagged || res.VoiceCoS != 5 || res.VoiceVLANSource != "LLDP-MED" {
+			t.Fatalf("unexpected voice result: VLAN=%d Tagged=%v CoS=%d Source=%s", res.VoiceVLAN, res.VoiceTagged, res.VoiceCoS, res.VoiceVLANSource)
+		}
+	})
+
+	t.Run("Unknown Policy Flag Ignored", func(t *testing.T) {
+		pkt := buildLLDPTestPacket(
+			tlv{1, []byte{4, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55}},
+			tlv{2, append([]byte{5}, []byte("Gi1/0/3")...)},
+			tlv{5, []byte("SW-UNKNOWN-POLICY")},
+			tlv{127, []byte{0x00, 0x12, 0xBB, 2, 1, 0xC1, 0x9D, 0x6E}},
+		)
+		res := ParseLLDP(pkt)
+		if res == nil {
+			t.Fatal("expected non-nil result")
+		}
+		if res.VoiceVLAN != 0 {
+			t.Errorf("expected VoiceVLAN 0 when U=1, got %d", res.VoiceVLAN)
+		}
+	})
+
+	t.Run("AppType 1 Overrides Softphone and Huawei", func(t *testing.T) {
+		pkt := buildLLDPTestPacket(
+			tlv{1, []byte{4, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55}},
+			tlv{2, append([]byte{5}, []byte("Gi1/0/4")...)},
+			tlv{5, []byte("SW-PRECEDENCE")},
+			// Huawei fallback with upper bits set (0x80CE -> masked 0x0FFF = 206)
+			tlv{127, []byte{0x00, 0xE0, 0xFC, 3, 0x80, 0xCE}},
+			// AppType 5 (Softphone Voice) VLAN 210
+			tlv{127, []byte{0x00, 0x12, 0xBB, 2, 5, 0x41, 0xA5, 0x6E}},
+			// AppType 1 (Voice) VLAN 206 must win
+			tlv{127, []byte{0x00, 0x12, 0xBB, 2, 1, 0x41, 0x9D, 0x6E}},
+		)
+		res := ParseLLDP(pkt)
+		if res == nil {
+			t.Fatal("expected non-nil result")
+		}
+		if res.VoiceVLAN != 206 || res.VoiceVLANSource != "LLDP-MED" {
+			t.Errorf("expected LLDP-MED VLAN 206, got VLAN=%d Source=%s", res.VoiceVLAN, res.VoiceVLANSource)
+		}
+	})
+}
+
+func TestParseLLDPSystemCapabilitiesPhoneAndSwitch(t *testing.T) {
+	type tlv struct {
+		t int
+		b []byte
+	}
+
+	// 0x0024 = Bridge (0x0004) + Telephone (0x0020)
+	pktPhone := buildLLDPTestPacket(
+		tlv{1, []byte{4, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55}},
+		tlv{2, append([]byte{5}, []byte("Port 1")...)},
+		tlv{5, []byte("SEP001122334455")},
+		tlv{7, []byte{0x00, 0x24, 0x00, 0x24}},
+	)
+	resPhone := ParseLLDP(pktPhone)
+	if resPhone == nil {
+		t.Fatal("expected non-nil phone LLDP result")
+	}
+	if !resPhone.IsPhone || resPhone.NeighborType != "phone" {
+		t.Errorf("expected IsPhone=true NeighborType=phone, got IsPhone=%v NeighborType=%q", resPhone.IsPhone, resPhone.NeighborType)
+	}
+
+	// 0x0004 = Bridge only (switch)
+	pktSwitch := buildLLDPTestPacket(
+		tlv{1, []byte{4, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55}},
+		tlv{2, append([]byte{5}, []byte("Gi1/0/1")...)},
+		tlv{5, []byte("SW-ACCESS-01")},
+		tlv{7, []byte{0x00, 0x04, 0x00, 0x04}},
+	)
+	resSwitch := ParseLLDP(pktSwitch)
+	if resSwitch == nil {
+		t.Fatal("expected non-nil switch LLDP result")
+	}
+	if resSwitch.IsPhone || resSwitch.NeighborType != "switch" {
+		t.Errorf("expected IsPhone=false NeighborType=switch, got IsPhone=%v NeighborType=%q", resSwitch.IsPhone, resSwitch.NeighborType)
+	}
+}
+
+func TestParseCDPCapabilitiesPhoneAndIgnore000C(t *testing.T) {
+	packet := make([]byte, 200)
+	copy(packet[0:6], []byte{0x01, 0x00, 0x0C, 0xCC, 0xCC, 0xCC})
+	copy(packet[6:12], []byte{0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF})
+	binary.BigEndian.PutUint16(packet[12:14], 180)
+	copy(packet[14:22], []byte{0xAA, 0xAA, 0x03, 0x00, 0x00, 0x0C, 0x20, 0x00})
+
+	offset := 22
+	packet[offset] = 0x02
+	packet[offset+1] = 180
+	binary.BigEndian.PutUint16(packet[offset+2:offset+4], 0x0000)
+	offset += 4
+
+	putCDPTLV := func(tlvType uint16, body []byte) {
+		binary.BigEndian.PutUint16(packet[offset:offset+2], tlvType)
+		binary.BigEndian.PutUint16(packet[offset+2:offset+4], uint16(len(body)+4))
+		offset += 4
+		copy(packet[offset:], body)
+		offset += len(body)
+	}
+
+	putCDPTLV(0x0001, []byte("SEP00AABBCCDDEE"))
+	putCDPTLV(0x0003, []byte("Port 1"))
+	putCDPTLV(0x0004, []byte{0x00, 0x00, 0x00, 0x80}) // Phone capability (bit 7 = 0x0080)
+	putCDPTLV(0x000C, []byte{0x00, 0xC8})             // Reserved/unassigned TLV 0x000C must be ignored
+
+	res := ParseCDP(packet[:offset])
+	if res == nil {
+		t.Fatal("expected non-nil CDP result")
+	}
+	if !res.IsPhone || res.NeighborType != "phone" {
+		t.Errorf("expected IsPhone=true NeighborType=phone, got IsPhone=%v NeighborType=%q", res.IsPhone, res.NeighborType)
+	}
+	if res.VoiceVLAN != 0 {
+		t.Errorf("expected TLV 0x000C to be ignored (VoiceVLAN=0), got %d", res.VoiceVLAN)
 	}
 }
 

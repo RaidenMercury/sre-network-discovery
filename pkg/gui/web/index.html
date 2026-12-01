@@ -3,196 +3,390 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SRE Network Discovery Studio</title>
+  <title>SRE Network Discovery — Field Instrument</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <style>
     :root {
-      --bg: #0A0C10;
-      --bg-alt: #10131A;
-      --surface: rgba(16, 20, 28, 0.78);
-      --surface-raised: rgba(24, 30, 42, 0.88);
-      --surface-border: rgba(255, 255, 255, 0.08);
-      --surface-border-focus: rgba(134, 102, 176, 0.5);
-      --text: #F3F4F6;
-      --text-muted: #8E99B0;
-      --text-dim: #505B73;
-      --accent: #8666b0;
-      --accent-hover: #9878c4;
-      --accent-glow: rgba(134, 102, 176, 0.28);
-      --accent-subtle: rgba(134, 102, 176, 0.12);
-      --data-color: #6393E8;
-      --data-subtle: rgba(99, 147, 232, 0.12);
-      --voice-color: #A385CE;
-      --voice-subtle: rgba(163, 133, 206, 0.12);
-      --success: #10B981;
-      --success-subtle: rgba(16, 185, 129, 0.12);
-      --warn: #E5A93C;
-      --warn-subtle: rgba(229, 169, 60, 0.12);
-      --danger: #E05252;
-      --danger-subtle: rgba(224, 82, 82, 0.12);
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --spring: cubic-bezier(0.16, 1, 0.3, 1);
-      --shadow-glass: 0 16px 40px -10px rgba(0, 0, 0, 0.65), 0 0 1px 1px rgba(255, 255, 255, 0.06) inset;
+      --bg: #0B0E11;
+      --panel: #11161D;
+      --card: #161D26;
+      --card-inset: #0E1319;
+      --border: #222B38;
+      --border-strong: #2E3A4C;
+      --text: #E6EDF3;
+      --text-muted: #8B98A9;
+      --text-dim: #5C6878;
+      --accent: #0EA5E9;
+      --accent-hover: #0284C7;
+      --accent-subtle: rgba(14, 165, 233, 0.14);
+      --success: #22C55E;
+      --success-subtle: rgba(34, 197, 94, 0.14);
+      --warn: #F59E0B;
+      --warn-subtle: rgba(245, 158, 11, 0.14);
+      --danger: #EF4444;
+      --danger-subtle: rgba(239, 68, 68, 0.14);
+      --data-color: #38BDF8;
+      --data-subtle: rgba(56, 189, 248, 0.10);
+      --voice-color: #A78BFA;
+      --voice-subtle: rgba(167, 139, 250, 0.10);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     body.theme-high-contrast {
       --bg: #000000;
-      --bg-alt: #0a0a0a;
-      --surface: #111111;
-      --surface-raised: #1a1a1a;
-      --surface-border: #444444;
+      --panel: #0A0D10;
+      --card: #12161C;
+      --card-inset: #050709;
+      --border: #3B4656;
+      --border-strong: #64748B;
       --text: #FFFFFF;
-      --text-muted: #CCCCCC;
-      --text-dim: #999999;
-      --accent: #7C4DFF;
-      --data-color: #60A5FA;
-      --voice-color: #C084FC;
+      --text-muted: #D1D5DB;
+      --text-dim: #9CA3AF;
+      --accent: #38BDF8;
+      --accent-hover: #0EA5E9;
+      --accent-subtle: rgba(56, 189, 248, 0.22);
+      --data-color: #38BDF8;
+      --voice-color: #C4B5FD;
     }
 
-    body.theme-clean-slate {
-      --bg: #F4F6F9;
-      --bg-alt: #E9ECEF;
-      --surface: rgba(255, 255, 255, 0.95);
-      --surface-raised: #FFFFFF;
-      --surface-border: rgba(0, 0, 0, 0.1);
-      --text: #111827;
-      --text-muted: #4B5563;
-      --text-dim: #9CA3AF;
-      --shadow-glass: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    body.theme-clean-daylight {
+      --bg: #F1F5F9;
+      --panel: #FFFFFF;
+      --card: #F8FAFC;
+      --card-inset: #F1F5F9;
+      --border: #CBD5E1;
+      --border-strong: #94A3B8;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #64748B;
+      --accent: #0284C7;
+      --accent-hover: #0369A1;
+      --accent-subtle: rgba(2, 132, 199, 0.12);
+      --success: #15803D;
+      --success-subtle: rgba(21, 128, 61, 0.12);
+      --warn: #B45309;
+      --warn-subtle: rgba(180, 83, 9, 0.12);
+      --danger: #DC2626;
+      --danger-subtle: rgba(220, 38, 38, 0.12);
+      --data-color: #0284C7;
+      --data-subtle: rgba(2, 132, 199, 0.09);
+      --voice-color: #7C3AED;
+      --voice-subtle: rgba(124, 58, 237, 0.09);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-      user-select: none;
     }
 
     body {
       background-color: var(--bg);
-      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-      background-size: 24px 24px;
       color: var(--text);
+      font-family: var(--sans);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
-      position: relative;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      line-height: 1.4;
     }
 
-    /* Real-Time Pulse & Signal Visualizer Canvas */
-    #pulseCanvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.25;
+    button, .tab-btn, .switch, .btn-icon, .btn-primary, .btn-secondary, .btn-danger {
+      user-select: none;
     }
 
-    /* Header */
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Compact Instrument Header */
     header {
-      background: var(--surface);
-      backdrop-filter: blur(28px) saturate(180%);
-      border-bottom: 1px solid var(--surface-border);
-      padding: 14px 28px;
+      height: 52px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #684b91);
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-subtle);
+      border: 1px solid var(--accent);
+      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 16px var(--accent-glow);
-      position: relative;
+      flex-shrink: 0;
     }
 
-    .brand-text h1 {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
+    .brand-title-row {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: nowrap;
     }
 
-    .brand-text .version-badge {
+    .brand-title-row h1 {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .version-badge {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
       font-size: 10px;
-      background: var(--accent-subtle);
-      color: #CBB4E8;
-      border: 1px solid rgba(134, 102, 176, 0.35);
-      padding: 2px 7px;
-      border-radius: 8px;
       font-weight: 700;
-      letter-spacing: 0.3px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
     }
 
-    .brand-text p {
-      font-size: 12px;
+    .brand-subtitle {
+      font-size: 11px;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 720px) {
+      .brand-subtitle { display: none; }
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .carrier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+    }
+
+    .carrier-pill .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .carrier-pill.up {
+      color: var(--success);
+      background: var(--success-subtle);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .carrier-pill.down {
+      color: var(--danger);
+      background: var(--danger-subtle);
+      border-color: rgba(239, 68, 68, 0.45);
     }
 
     .btn-icon {
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
+      background: var(--card);
+      border: 1px solid var(--border);
       color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: flex;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 15px;
-      transition: all 0.2s var(--spring);
+      font-size: 12px;
+      font-weight: 700;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .btn-icon:hover {
       border-color: var(--accent);
-      transform: translateY(-1px);
+      background: var(--accent-subtle);
     }
 
-    .btn-icon:active {
-      transform: scale(0.95);
+    /* Split-View Instrument Workspace */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .instrument-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-inline-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .btn-inline-link:hover {
+      background: var(--accent-subtle);
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="number"] {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    select:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    /* Link Telemetry Box */
+    .telemetry-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .telemetry-box.ok {
+      border-left-color: var(--success);
+    }
+
+    .telemetry-box.error {
+      border-left-color: var(--danger);
+    }
+
+    .telemetry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .val-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .carrier-indicator {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      padding: 3px 8px;
-      border-radius: 6px;
+      gap: 5px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
     }
 
     .carrier-indicator .dot {
@@ -212,169 +406,65 @@
       background: var(--danger-subtle);
     }
 
-    .v-icon {
-      width: 13px;
-      height: 13px;
-      stroke: currentColor;
-      display: inline-block;
-      vertical-align: -2px;
-    }
-
-    .copy-icon {
-      opacity: 0.45;
-      margin-left: 5px;
-      vertical-align: -1px;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-    }
-
-    .detail-item .value:hover .copy-icon {
-      opacity: 1;
-      transform: scale(1.15);
-      stroke: var(--accent);
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    /* Main Container */
-    main {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 24px 20px 48px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    /* Glass Panels */
-    .glass-panel {
-      background: var(--surface);
-      backdrop-filter: blur(28px) saturate(180%);
-      border: 1px solid var(--surface-border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: var(--shadow-glass);
-      position: relative;
-    }
-
-    /* Form Controls */
-    .form-row {
+    .telemetry-grid {
       display: grid;
-      grid-template-columns: 1.8fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 768px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: 1fr 1fr;
       gap: 6px;
     }
 
-    label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      letter-spacing: 0.2px;
-    }
-
-    select, input[type="text"], input[type="number"] {
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
-      color: var(--text);
-      padding: 11px 14px;
+    .t-cell {
+      background: var(--card-inset);
+      border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      font-size: 13px;
-      outline: none;
-      transition: all 0.2s var(--spring);
-    }
-
-    select:focus, input[type="text"]:focus, input[type="number"]:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-subtle);
-    }
-
-    /* Validation Card */
-    .validation-card {
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-      margin-bottom: 16px;
+      padding: 5px 8px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      transition: all 0.3s var(--spring);
+      gap: 1px;
+      min-width: 0;
     }
 
-    .validation-card.ok {
-      border-left: 4px solid var(--success);
+    .t-cell.full {
+      grid-column: 1 / -1;
     }
 
-    .validation-card.error {
-      border-left: 4px solid var(--danger);
+    .t-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
     }
 
-    .validation-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .val-title {
-      font-size: 13px;
+    .t-value {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .validation-badges {
+    .t-value.ok { color: var(--success); }
+    .t-value.fail { color: var(--danger); }
+
+    /* Compact Instrument Toggles */
+    .controls-stack {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
     }
 
-    .v-chip {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--surface-border);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .v-chip strong {
-      color: var(--text);
-    }
-
-    /* Controls Grid & Toggles */
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .toggle-card {
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
+    .toggle-row {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       font-size: 12px;
       font-weight: 600;
       color: var(--text);
@@ -383,114 +473,134 @@
     .switch {
       position: relative;
       display: inline-block;
-      width: 44px;
-      height: 24px;
+      width: 38px;
+      height: 20px;
+      flex-shrink: 0;
     }
 
-    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
 
     .slider {
       position: absolute;
       inset: 0;
-      background-color: var(--text-dim);
-      border-radius: 24px;
+      background: var(--border-strong);
+      border-radius: 20px;
       cursor: pointer;
-      transition: 0.25s var(--spring);
+      transition: background-color 0.15s ease;
     }
 
     .slider:before {
       position: absolute;
       content: "";
-      height: 18px;
-      width: 18px;
+      height: 14px;
+      width: 14px;
       left: 3px;
       bottom: 3px;
-      background-color: #fff;
+      background: #FFFFFF;
       border-radius: 50%;
-      transition: 0.25s var(--spring);
+      transition: transform 0.15s ease;
     }
 
     input:checked + .slider {
-      background-color: var(--accent);
-      box-shadow: 0 0 10px var(--accent-glow);
+      background: var(--accent);
     }
 
     input:checked + .slider:before {
-      transform: translateX(20px);
+      transform: translateX(18px);
     }
 
-    /* Scan Action Button */
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #75559e);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
-      padding: 13px 22px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      cursor: pointer;
+    .duration-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 10px;
-      width: 100%;
-      box-shadow: 0 4px 18px var(--accent-glow);
-      transition: all 0.2s var(--spring);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, var(--accent-hover), #8665b1);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 26px var(--accent-glow);
+    .duration-row label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
     }
 
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.98) translateY(1px);
+    .duration-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    .duration-input-wrap input {
+      width: 72px;
+      padding: 5px 8px;
+      text-align: right;
     }
 
+    .duration-unit {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Primary & Stop Action Buttons */
     .btn-actions-row {
       display: flex;
-      gap: 10px;
-      width: 100%;
+      gap: 8px;
     }
 
-    .btn-danger {
-      background: rgba(224, 82, 82, 0.15);
-      border: 1px solid rgba(224, 82, 82, 0.4);
-      color: #FF8F8F;
-      padding: 13px 20px;
-      border-radius: var(--radius-md);
-      font-size: 13px;
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
       font-weight: 700;
-      letter-spacing: 0.2px;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: var(--danger-subtle);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: var(--danger);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       white-space: nowrap;
-      transition: all 0.2s var(--spring);
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .btn-danger:hover {
       background: var(--danger);
-      color: #fff;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 16px var(--danger-subtle);
-    }
-
-    .btn-danger:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary svg, .btn-danger svg {
-      stroke: currentColor;
+      color: #FFFFFF;
     }
 
     @keyframes spinScan {
@@ -499,95 +609,118 @@
     }
 
     .spinning {
-      animation: spinScan 1.6s linear infinite;
+      animation: spinScan 1.4s linear infinite;
     }
 
-    /* Scan Progress & Live Micro-States */
+    /* Progress Bar */
     .progress-container {
       display: none;
       flex-direction: column;
-      gap: 8px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--surface-border);
-      animation: fadeIn 0.2s var(--spring);
+      gap: 6px;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
     }
 
     .progress-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      font-weight: 600;
+      gap: 8px;
+      font-size: 11px;
     }
 
     .progress-micro-state {
-      color: #CBB4E8;
-      font-family: ui-monospace, monospace;
+      color: var(--accent);
+      font-family: var(--mono);
       display: flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .progress-timer {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     .progress-bar-bg {
       width: 100%;
-      height: 6px;
-      background: var(--surface-raised);
-      border-radius: 6px;
+      height: 5px;
+      background: var(--card-inset);
+      border: 1px solid var(--border);
+      border-radius: 3px;
       overflow: hidden;
     }
 
     .progress-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), #b497db);
-      border-radius: 6px;
+      background: var(--accent);
       transition: width 0.3s ease;
-      box-shadow: 0 0 12px var(--accent-glow);
     }
 
-    /* Tabs & Toolbar */
+    /* Right Results Workspace */
+    .workspace-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
     .toolbar-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
     .tab-bar {
-      display: flex;
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
-      padding: 4px;
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3px;
       border-radius: var(--radius-sm);
-      gap: 4px;
+      gap: 3px;
     }
 
     .tab-btn {
-      background: none;
+      background: transparent;
       border: none;
       color: var(--text-muted);
-      padding: 8px 16px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
-      border-radius: 6px;
+      border-radius: 3px;
       cursor: pointer;
-      transition: all 0.2s var(--spring);
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .tab-btn.active {
       background: var(--accent);
-      color: #fff;
-      box-shadow: 0 2px 10px var(--accent-glow);
+      color: #FFFFFF;
     }
 
     .tab-btn:hover:not(.active) {
       color: var(--text);
+      background: var(--card-inset);
     }
 
-    /* Action Buttons */
     .action-group {
       display: flex;
       align-items: center;
@@ -595,30 +728,26 @@
     }
 
     .btn-secondary {
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
+      background: var(--card);
+      border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: var(--radius-sm);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s var(--spring);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .btn-secondary:hover {
       border-color: var(--accent);
-      transform: translateY(-1px);
+      background: var(--accent-subtle);
     }
 
-    .btn-secondary:active {
-      transform: scale(0.97);
-    }
-
-    /* Dropdown */
+    /* Export Dropdown */
     .download-dropdown {
       position: relative;
     }
@@ -627,46 +756,49 @@
       display: none;
       position: absolute;
       right: 0;
-      top: 110%;
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
+      top: calc(100% + 4px);
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      min-width: 190px;
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
+      min-width: 230px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
       z-index: 200;
       overflow: hidden;
     }
 
     .dropdown-content a {
       color: var(--text);
-      padding: 10px 14px;
+      padding: 9px 12px;
       text-decoration: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 12px;
       font-weight: 500;
-      transition: background 0.15s;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dropdown-content a:last-child {
+      border-bottom: none;
     }
 
     .dropdown-content a:hover {
       background: var(--accent-subtle);
-      color: #A78BFA;
+      color: var(--accent);
     }
 
     .show-dropdown {
       display: block;
-      animation: fadeIn 0.15s ease-out;
     }
 
-    /* Switch Cards (Liquid Glass Compact - Strict 2 Cards per Row) */
+    /* Switch / Device Cards Grid */
     .cards-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
-    @media (max-width: 580px) {
+    @media (max-width: 1120px) {
       .cards-grid {
         grid-template-columns: 1fr;
       }
@@ -674,37 +806,31 @@
 
     .empty-state-card {
       grid-column: 1 / -1;
-      width: 100%;
       text-align: center;
-      padding: 56px 16px;
-      color: var(--text-dim);
-      font-size: 13px;
+      padding: 52px 20px;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
       line-height: 1.6;
     }
 
     .switch-card {
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 11px 13px;
-      box-shadow: var(--shadow-glass);
+      padding: 12px 14px 12px 16px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 10px;
       position: relative;
       overflow: hidden;
-      animation: slideUp 0.25s var(--spring);
-      transition: transform 0.2s var(--spring), border-color 0.2s var(--spring);
+      transition: border-color 0.15s ease;
     }
 
     .switch-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--surface-border-focus);
-    }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(6px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      border-color: var(--border-strong);
     }
 
     .card-accent-bar {
@@ -712,7 +838,7 @@
       left: 0;
       top: 0;
       bottom: 0;
-      width: 3.5px;
+      width: 4px;
     }
 
     .card-accent-bar.pass { background: var(--success); }
@@ -722,200 +848,303 @@
     .card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 8px;
     }
 
     .switch-identity {
       display: flex;
-      align-items: baseline;
-      gap: 6px;
-      overflow: hidden;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
       flex: 1;
     }
 
-    .switch-identity h2 {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
+    .switch-title-row {
       display: flex;
       align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      white-space: nowrap;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .switch-identity .switch-model {
-      font-size: 10px;
+    .switch-name-btn {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .switch-name-btn:hover {
+      color: var(--accent);
+    }
+
+    .switch-model {
+      font-size: 11px;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .card-badges {
-      display: flex;
+    .badge-proto {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: var(--accent-subtle);
+      color: var(--accent);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+    }
+
+    .badge-tag {
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: var(--card-inset);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
     }
 
     .badge-verdict {
+      font-family: var(--mono);
       padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 9.5px;
+      border-radius: 3px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
     }
 
-    .badge-verdict.pass { background: var(--success-subtle); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
-    .badge-verdict.warn { background: var(--warn-subtle); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.3); }
-    .badge-verdict.fail { background: var(--danger-subtle); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-verdict.pass { background: var(--success-subtle); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.4); }
+    .badge-verdict.warn { background: var(--warn-subtle); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-verdict.fail { background: var(--danger-subtle); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.45); }
 
-    .badge-proto {
-      background: var(--accent-subtle);
-      color: #CBB4E8;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 9px;
-      font-weight: 700;
+    /* Physical Path Strip */
+    .path-strip {
+      background: var(--card-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Side-by-Side Card Body (Horizontal Interior) */
-    .card-body-row {
+    .path-strip.phone-path {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--warn);
+      background: var(--warn-subtle);
+    }
+
+    /* IP Phone Diagnostic Banner */
+    .phone-banner {
+      background: var(--warn-subtle);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: var(--warn);
+      font-size: 11.5px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .phone-banner svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Side-by-side VLAN Readouts */
+    .vlan-pair {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .channels-column {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
     .channel-box {
-      border: 1px solid var(--surface-border);
+      border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 5px 8px;
+      padding: 7px 10px;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      position: relative;
     }
 
     .channel-box.data {
       background: var(--data-subtle);
-      border-color: rgba(99, 147, 232, 0.25);
+      border-color: rgba(56, 189, 248, 0.35);
     }
 
     .channel-box.voice {
       background: var(--voice-subtle);
-      border-color: rgba(163, 133, 206, 0.25);
+      border-color: rgba(167, 139, 250, 0.35);
     }
 
     .channel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 8.5px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
     }
 
     .channel-box.data .channel-header { color: var(--data-color); }
     .channel-box.voice .channel-header { color: var(--voice-color); }
 
     .channel-vlan {
-      font-size: 14px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
       font-weight: 800;
       color: var(--text);
-      font-family: ui-monospace, monospace;
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     .channel-meta {
-      font-size: 9px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10px;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Details Column inside Card */
-    .details-column {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: rgba(0, 0, 0, 0.16);
-      border: 1px solid var(--surface-border);
+    /* Metadata Table */
+    .meta-grid {
+      background: var(--card-inset);
+      border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 6px 8px;
-      gap: 3px;
+      padding: 7px 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+
+    @media (max-width: 520px) {
+      .meta-grid, .vlan-pair {
+        grid-template-columns: 1fr;
+      }
     }
 
     .detail-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10px;
+      gap: 6px;
+      min-width: 0;
     }
 
     .detail-row .label {
-      font-size: 8.5px;
-      font-weight: 600;
+      font-size: 9.5px;
+      font-weight: 700;
       color: var(--text-dim);
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
     }
 
     .detail-row .value {
-      font-size: 10.5px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text);
-      font-family: ui-monospace, monospace;
-      cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .detail-row .value:hover {
+    .copyable {
+      cursor: pointer;
+    }
+
+    .copyable:hover {
       color: var(--accent);
+    }
+
+    .copy-icon {
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+
+    .copyable:hover .copy-icon {
+      opacity: 1;
+      stroke: var(--accent);
     }
 
     .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 9.5px;
-      color: var(--text-dim);
-      padding-top: 3px;
-      border-top: 1px solid var(--surface-border);
-    }
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
+      gap: 8px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10px;
       color: var(--text-dim);
       padding-top: 6px;
-      border-top: 1px solid var(--surface-border);
+      border-top: 1px solid var(--border);
     }
 
-    /* Topology Graph View */
+    /* Topology View */
     #topologyView {
       display: none;
-      min-height: 440px;
-      position: relative;
     }
 
     #topoCanvas {
       width: 100%;
-      height: 440px;
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
+      height: 460px;
+      background: var(--card-inset);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       display: block;
+    }
+
+    /* Raw JSON View */
+    #textView {
+      display: none;
+    }
+
+    .raw-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .raw-textarea {
+      width: 100%;
+      height: 420px;
+      background: var(--card-inset);
+      border: 1px solid var(--border);
+      color: var(--data-color);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      line-height: 1.5;
+      outline: none;
+      resize: vertical;
     }
 
     /* Settings Modal */
@@ -923,8 +1152,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(12px);
+      background: rgba(0, 0, 0, 0.72);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -933,31 +1161,34 @@
 
     .modal-overlay.open {
       display: flex;
-      animation: fadeIn 0.2s var(--spring);
     }
 
     .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 24px;
+      padding: 20px;
       width: 100%;
-      max-width: 480px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      max-width: 460px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .modal-header h3 {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .shortcut-row {
@@ -965,16 +1196,20 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--surface-border);
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shortcut-row:last-child {
+      border-bottom: none;
     }
 
     .shortcut-kbd {
-      background: var(--surface-raised);
-      border: 1px solid var(--surface-border);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-family: monospace;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
     }
@@ -982,24 +1217,23 @@
     /* Toast */
     #toast {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--surface);
-      backdrop-filter: blur(20px);
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel);
       border: 1px solid var(--accent);
-      color: #fff;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-size: 13px;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
       font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       z-index: 9999;
-      transform: translateY(80px);
+      transform: translateY(72px);
       opacity: 0;
-      transition: all 0.25s var(--spring);
+      transition: transform 0.2s ease, opacity 0.2s ease;
       pointer-events: none;
     }
 
@@ -1007,37 +1241,38 @@
       transform: translateY(0);
       opacity: 1;
     }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
   </style>
 </head>
 <body>
-  <canvas id="pulseCanvas"></canvas>
-
   <header>
     <div class="brand">
-      <div class="brand-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-          <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-          <line x1="6" y1="6" x2="6.01" y2="6"></line>
-          <line x1="6" y1="18" x2="6.01" y2="18"></line>
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="7" rx="1.5"></rect>
+          <rect x="2" y="14" width="20" height="7" rx="1.5"></rect>
+          <line x1="6" y1="6.5" x2="6.01" y2="6.5"></line>
+          <line x1="6" y1="17.5" x2="6.01" y2="17.5"></line>
         </svg>
       </div>
-      <div class="brand-text">
-        <h1>SRE Network Discovery <span class="version-badge">v2.1.0</span></h1>
-        <p data-i18n="subtitle">Switch Reconnaissance & Dual-VLAN Discovery</p>
+      <div>
+        <div class="brand-title-row">
+          <h1>SRE NETWORK DISCOVERY</h1>
+          <span class="version-badge">v2.2.0</span>
+        </div>
+        <div class="brand-subtitle" data-i18n="subtitle">Instrumento de Reconocimiento L2 &amp; Dual-VLAN</div>
       </div>
     </div>
+
     <div class="header-actions">
+      <span class="carrier-pill" id="headerCarrierPill">
+        <span class="led"></span>
+        <span id="headerCarrierText">LINK CHECK</span>
+      </span>
       <button class="btn-icon" onclick="toggleLanguage()" title="Cambiar Idioma (ES / EN)">
-        <span id="langLabel" style="font-size: 11px; font-weight: 800;">ES</span>
+        <span id="langLabel" class="mono" style="font-size: 11px;">ES</span>
       </button>
-      <button class="btn-icon" onclick="openSettings()" title="Ajustes (Ctrl+K)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button class="btn-icon" onclick="openSettings()" title="Ajustes (Ctrl+K)" aria-label="Ajustes">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="4" y1="21" x2="4" y2="14"></line>
           <line x1="4" y1="10" x2="4" y2="3"></line>
           <line x1="12" y1="21" x2="12" y2="12"></line>
@@ -1053,103 +1288,105 @@
   </header>
 
   <main>
-    <!-- Scan Parameters Panel -->
-    <div class="glass-panel">
-      <div class="form-row">
-        <div class="form-group">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <label for="adapterSelect" data-i18n="labelAdapter">Interfaz de Red Física (Ethernet)</label>
-            <button type="button" onclick="loadAdapters()" style="background: none; border: none; color: var(--accent); cursor: pointer; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 5px;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <polyline points="1 20 1 14 7 14"></polyline>
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-              </svg>
-              <span data-i18n="btnRefresh">Refrescar</span>
-            </button>
-          </div>
-          <select id="adapterSelect"></select>
+    <!-- Left Control Panel (Instrument Sidebar) -->
+    <aside class="panel instrument-sidebar">
+      <div class="section-kicker" data-i18n="sidebarTitle">Sonda de Enlace &amp; Captura</div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label for="adapterSelect" data-i18n="labelAdapter">Interfaz Física (Ethernet)</label>
+          <button type="button" class="btn-inline-link" onclick="loadAdapters()">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span data-i18n="btnRefresh">Refrescar</span>
+          </button>
         </div>
-        <div class="form-group">
-          <label for="tagInput" data-i18n="labelTag">Toma / Roseta / Ticket (Opcional)</label>
-          <input type="text" id="tagInput" placeholder="Ej: Roseta 14 - Piso 2" data-i18n-placeholder="tagPlaceholder">
-        </div>
+        <select id="adapterSelect"></select>
       </div>
 
-      <!-- Network Link Validation Card -->
-      <div class="validation-card" id="validationCard">
-        <div class="validation-header">
+      <!-- Compact Link Telemetry Box -->
+      <div class="telemetry-box" id="validationCard">
+        <div class="telemetry-head">
           <span class="val-title" id="valSummary" data-i18n="validating">Comprobando enlace de red...</span>
-          <span id="carrierIndicator" style="font-size: 12px; font-weight: 700;"></span>
+          <span id="carrierIndicator"></span>
         </div>
-        <div class="validation-badges" id="valBadges"></div>
+        <div class="telemetry-grid" id="valBadges"></div>
       </div>
 
-      <!-- Toggles Grid -->
-      <div class="controls-grid">
-        <div class="toggle-card">
+      <div class="form-group">
+        <label for="tagInput" data-i18n="labelTag">Toma / Roseta / Ticket (Opcional)</label>
+        <input type="text" id="tagInput" placeholder="Ej: Roseta 14 - Piso 2" data-i18n-placeholder="tagPlaceholder">
+      </div>
+
+      <div class="controls-stack">
+        <div class="toggle-row">
           <span data-i18n="toggleAppend">Modo Acumulativo (-a)</span>
           <label class="switch">
             <input type="checkbox" id="appendToggle" checked>
             <span class="slider"></span>
           </label>
         </div>
-        <div class="toggle-card">
-          <span data-i18n="toggleAuto">Auto-Extracción al Enchufar</span>
+        <div class="toggle-row">
+          <span data-i18n="toggleAuto">Auto-Extracción de datos</span>
           <label class="switch">
             <input type="checkbox" id="autoToggle" checked>
             <span class="slider"></span>
           </label>
         </div>
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="durationInput" data-i18n="labelDuration">Ventana de Captura (segundos)</label>
-          <input type="number" id="durationInput" value="62" min="10" max="300">
+        <div class="duration-row">
+          <label for="durationInput" data-i18n="labelDuration">Ventana de Captura</label>
+          <div class="duration-input-wrap">
+            <input type="number" id="durationInput" value="62" min="10" max="300">
+            <span class="duration-unit">s</span>
+          </div>
         </div>
       </div>
 
-      <!-- Action Buttons Row -->
       <div class="btn-actions-row">
         <button class="btn-primary" id="startBtn" onclick="toggleScan()">
-          <svg id="btnIconSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="btnIconSvg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M4.93 4.93a10 10 0 0 1 14.14 0"></path>
             <path d="M7.76 7.76a6 6 0 0 1 8.48 0"></path>
             <path d="M4.93 19.07a10 10 0 0 1 0-14.14"></path>
             <path d="M7.76 16.24a6 6 0 0 1 0-8.48"></path>
           </svg>
-          <span id="btnText" data-i18n="btnStart">Iniciar Reconocimiento de Punto de Red</span>
+          <span id="btnText" data-i18n="btnStart">Iniciar Reconocimiento</span>
         </button>
         <button class="btn-danger" id="stopBtn" onclick="stopScan()" style="display: none;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="4" width="16" height="16" rx="2"></rect>
           </svg>
           <span data-i18n="btnStop">Detener</span>
         </button>
       </div>
 
-      <!-- Scan Progress Container with Micro-States -->
       <div class="progress-container" id="progressContainer">
         <div class="progress-header">
           <span class="progress-micro-state" id="progressStatus">
-            <span class="status-dot"></span> <span id="microStateText">Escuchando tramas L2...</span>
+            <span class="status-dot"></span>
+            <span id="microStateText">Escuchando tramas L2...</span>
           </span>
-          <span id="progressTimer" style="font-family: monospace;">0s / 62s</span>
+          <span class="progress-timer" id="progressTimer">0s / 62s</span>
         </div>
         <div class="progress-bar-bg">
           <div class="progress-bar-fill" id="progressBarFill"></div>
         </div>
       </div>
-    </div>
+    </aside>
 
-    <!-- Inventory & Results Panel -->
-    <div class="glass-panel">
+    <!-- Right Results Workspace -->
+    <section class="panel workspace-panel">
       <div class="toolbar-row">
         <div class="tab-bar">
           <button class="tab-btn active" id="tabCards" onclick="setTab('cards')">
-            <span data-i18n="tabCards">Tarjetas</span> (<span id="countDevices">0</span>)
+            <span data-i18n="tabCards">Tarjetas</span> (<span id="countDevices" class="mono">0</span>)
           </button>
           <button class="tab-btn" id="tabTopology" onclick="setTab('topology')" data-i18n="tabTopology">
-            Grafo de Topología
+            Topología
           </button>
           <button class="tab-btn" id="tabText" onclick="setTab('text')" data-i18n="tabRaw">
             JSON Raw
@@ -1159,74 +1396,96 @@
         <div class="action-group">
           <div class="download-dropdown">
             <button class="btn-secondary" onclick="toggleDownloadMenu()">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
               <span data-i18n="btnDownload">Descargar Reporte</span>
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </button>
             <div class="dropdown-content" id="downloadMenu">
+              <a href="/api/export?format=md" download="sre_network_inventory.md">
+                <span>Cápsula Outlook (Markdown)</span>
+                <span class="mono" style="color: var(--accent);">.md</span>
+              </a>
               <a href="/api/export?format=json" download="sre_network_inventory.json">
                 <span>JSON Estructurado</span>
-                <span style="color: var(--accent);">.json</span>
-              </a>
-              <a href="/api/export?format=md" download="sre_network_inventory.md">
-                <span>Reporte Markdown (Cápsula)</span>
-                <span style="color: var(--accent);">.md</span>
+                <span class="mono" style="color: var(--accent);">.json</span>
               </a>
               <a href="/api/export?format=csv" download="sre_network_inventory.csv">
                 <span>Planilla CSV</span>
-                <span style="color: var(--accent);">.csv</span>
+                <span class="mono" style="color: var(--accent);">.csv</span>
               </a>
             </div>
           </div>
           <button class="btn-secondary" onclick="clearResults()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
             <span data-i18n="btnClear">Limpiar</span>
           </button>
         </div>
       </div>
 
-      <!-- Cards Grid -->
+      <!-- Cards View -->
       <div id="cardsView" class="cards-grid">
         <div class="empty-state-card" data-i18n="emptyState">
           No hay switches registrados aún.<br>Conecte el cable e inicie el reconocimiento para capturar anuncios CDP/LLDP.
         </div>
       </div>
 
-      <!-- Topology Graph Canvas View -->
-      <div id="topologyView" style="display: none;">
+      <!-- Topology View -->
+      <div id="topologyView">
         <canvas id="topoCanvas"></canvas>
       </div>
 
       <!-- Raw JSON View -->
-      <div id="textView" style="display: none;">
-        <textarea id="rawText" readonly style="width: 100%; height: 320px; background: var(--bg); border: 1px solid var(--surface-border); color: #C4B5FD; padding: 14px; border-radius: var(--radius-sm); font-family: ui-monospace, monospace; font-size: 12px; outline: none;"></textarea>
+      <div id="textView">
+        <div class="raw-toolbar">
+          <span class="section-kicker" style="margin: 0;" data-i18n="rawHeader">Payload JSON de Inventario</span>
+          <button type="button" class="btn-secondary" onclick="copyRawJson()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span data-i18n="btnCopyJson">Copiar JSON</span>
+          </button>
+        </div>
+        <textarea id="rawText" class="raw-textarea" readonly></textarea>
       </div>
-    </div>
+    </section>
   </main>
 
   <!-- Settings Modal -->
   <div class="modal-overlay" id="settingsModal" onclick="closeSettings(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <h3 data-i18n="settingsTitle">Ajustes & Configuración</h3>
-        <button class="btn-icon" onclick="closeSettings()" style="width: 28px; height: 28px;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <h3 data-i18n="settingsTitle">Ajustes &amp; Configuración</h3>
+        <button class="btn-icon" onclick="closeSettings()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
         </button>
       </div>
 
       <div class="form-group">
-        <label data-i18n="themeLabel">Tema Visual</label>
+        <label for="themeSelect" data-i18n="themeLabel">Tema Visual</label>
         <select id="themeSelect" onchange="changeTheme(this.value)">
-          <option value="obsidian">Obsidian Liquid Glass (Predeterminado)</option>
+          <option value="field-dark">Field Instrument Dark (Predeterminado)</option>
           <option value="high-contrast">High Contrast Field Lab</option>
-          <option value="clean-slate">Clean Slate (Tema Claro)</option>
+          <option value="clean-daylight">Clean Daylight Lab (Tema Claro)</option>
         </select>
       </div>
 
       <div class="form-group">
         <label data-i18n="shortcutsLabel">Atajos de Teclado</label>
         <div class="shortcut-row">
-          <span data-i18n="shortcutScan">Iniciar / Pausar Escaneo</span>
+          <span data-i18n="shortcutScan">Iniciar / Detener Escaneo</span>
           <span class="shortcut-kbd">Espacio</span>
         </div>
         <div class="shortcut-row">
@@ -1243,8 +1502,8 @@
         </div>
       </div>
 
-      <div style="font-size: 11px; color: var(--text-dim); text-align: center;">
-        SRE Network Discovery Studio v2.1.0 • Motor Nativo Go • Cero Dependencias
+      <div class="mono" style="font-size: 11px; color: var(--text-dim); text-align: center;">
+        SRE Network Discovery v2.2.0 • Go Native Engine
       </div>
     </div>
   </div>
@@ -1261,89 +1520,93 @@
 
     const i18n = {
       es: {
-        subtitle: "Reconocimiento de Switches y Descubrimiento Dual-VLAN",
-        statusReady: "Listo",
-        statusScanning: "Escaneando",
-        labelAdapter: "Interfaz de Red Física (Ethernet)",
+        subtitle: "Instrumento de Reconocimiento L2 & Dual-VLAN",
+        sidebarTitle: "Sonda de Enlace & Captura",
+        labelAdapter: "Interfaz Física (Ethernet)",
         btnRefresh: "Refrescar",
         labelTag: "Toma / Roseta / Ticket (Opcional)",
         tagPlaceholder: "Ej: Roseta 14 - Piso 2",
         validating: "Comprobando enlace de red...",
         toggleAppend: "Modo Acumulativo (-a)",
-        toggleAuto: "Auto-Extracción al Enchufar",
-        labelDuration: "Ventana de Captura (segundos)",
-        btnStart: "Iniciar Reconocimiento de Punto de Red",
-        btnScanning: "Escuchando tramas en el cable...",
+        toggleAuto: "Auto-Extracción de datos",
+        labelDuration: "Ventana de Captura",
+        btnStart: "Iniciar Reconocimiento",
+        btnScanning: "Escuchando tramas L2...",
         btnStop: "Detener",
         tabCards: "Tarjetas",
-        tabTopology: "Grafo de Topología",
+        tabTopology: "Topología",
         tabRaw: "JSON Raw",
         btnDownload: "Descargar Reporte",
         btnClear: "Limpiar",
+        rawHeader: "Payload JSON de Inventario",
+        btnCopyJson: "Copiar JSON",
         emptyState: "No hay switches registrados aún.<br>Conecte el cable e inicie el reconocimiento para capturar anuncios CDP/LLDP.",
         settingsTitle: "Ajustes & Configuración",
         themeLabel: "Tema Visual",
         shortcutsLabel: "Atajos de Teclado",
-        shortcutScan: "Iniciar / Pausar Escaneo",
+        shortcutScan: "Iniciar / Detener Escaneo",
         shortcutExport: "Exportar Reporte",
         shortcutTopo: "Alternar Topología / Tarjetas",
         shortcutSettings: "Ajustes",
-        dataChannel: "CANAL DE DATOS",
-        voiceChannel: "CANAL DE VOZ (VoIP)",
-        switchPort: "Puerto Switch",
-        mgmtIP: "IP de Gestión",
-        hwModel: "Modelo Hardware",
-        localAdapter: "Adaptador Local",
-        chassisMAC: "MAC / Chassis ID",
-        accumulated: "Detecciones",
-        noVoice: "Sin VLAN de voz",
+        dataChannel: "DATA VLAN",
+        voiceChannel: "VOICE VLAN (VoIP)",
+        switchPort: "Puerto",
+        mgmtIP: "IP Gestión",
+        localAdapter: "Adaptador",
+        chassisMAC: "Chassis MAC",
+        timesSeen: "Visto",
+        noVoice: "Sin VLAN voz",
         nativeVlan: "Nativa / Trunk",
+        phoneWarning: "Teléfono IP detectado — el switch interno bloquea las tramas LLDP del switch. Conecte el cable directo al uplink o roseta de pared.",
+        phonePath: "PC ──► [Teléfono IP] ──► (Switch bloqueado)",
         micro1: "Inicializando captura y sondeando interfaz...",
         micro2: "Superando ventana Spanning Tree (STP)...",
-        micro3: "Escuchando anuncios de capa 2 (CDP / LLDP-MED)...",
-        micro4: "Extrayendo políticas de voz y telemetría de switch...",
+        micro3: "Escuchando anuncios capa 2 (CDP / LLDP-MED)...",
+        micro4: "Extrayendo políticas de voz y telemetría...",
         micro5: "Sintetizando inventario y deduplicando puntos..."
       },
       en: {
-        subtitle: "Switch Reconnaissance & Dual-VLAN Discovery",
-        statusReady: "Ready",
-        statusScanning: "Scanning",
-        labelAdapter: "Physical Network Interface (Ethernet)",
+        subtitle: "L2 Reconnaissance & Dual-VLAN Field Instrument",
+        sidebarTitle: "Link Probe & Capture",
+        labelAdapter: "Physical Interface (Ethernet)",
         btnRefresh: "Refresh",
         labelTag: "Outlet / Rosette / Ticket (Optional)",
         tagPlaceholder: "e.g. Outlet 14 - Floor 2",
         validating: "Checking network link carrier...",
         toggleAppend: "Cumulative Mode (-a)",
-        toggleAuto: "Auto-Extract on Cable Plug",
-        labelDuration: "Capture Window (seconds)",
-        btnStart: "Start Network Point Reconnaissance",
-        btnScanning: "Listening for wire frames...",
-        btnStop: "Stop Scan",
+        toggleAuto: "Auto-Extract Data",
+        labelDuration: "Capture Window",
+        btnStart: "Start Reconnaissance",
+        btnScanning: "Listening for L2 frames...",
+        btnStop: "Stop",
         tabCards: "Cards",
-        tabTopology: "Topology Graph",
-        tabRaw: "Raw JSON",
+        tabTopology: "Topology",
+        tabRaw: "JSON Raw",
         btnDownload: "Export Report",
         btnClear: "Clear",
-        emptyState: "No switches discovered yet.<br>Plug the cable and start scanning to capture CDP/LLDP advertisements.",
+        rawHeader: "Inventory JSON Payload",
+        btnCopyJson: "Copy JSON",
+        emptyState: "No switches discovered yet.<br>Plug the cable and start reconnaissance to capture CDP/LLDP advertisements.",
         settingsTitle: "Settings & Configuration",
         themeLabel: "Visual Theme",
         shortcutsLabel: "Keyboard Shortcuts",
-        shortcutScan: "Start / Pause Scan",
+        shortcutScan: "Start / Stop Scan",
         shortcutExport: "Export Report",
         shortcutTopo: "Toggle Topology / Cards",
         shortcutSettings: "Settings",
-        dataChannel: "DATA CHANNEL",
-        voiceChannel: "VOICE CHANNEL (VoIP)",
-        switchPort: "Switch Port",
-        mgmtIP: "Management IP",
-        hwModel: "Hardware Model",
-        localAdapter: "Local Adapter",
-        chassisMAC: "MAC / Chassis ID",
-        accumulated: "Seen Count",
+        dataChannel: "DATA VLAN",
+        voiceChannel: "VOICE VLAN (VoIP)",
+        switchPort: "Port",
+        mgmtIP: "Mgmt IP",
+        localAdapter: "Adapter",
+        chassisMAC: "Chassis MAC",
+        timesSeen: "Seen",
         noVoice: "No Voice VLAN",
         nativeVlan: "Native / Trunk",
+        phoneWarning: "IP Phone detected — internal switch blocks upstream switch LLDP frames. Plug cable directly into the wall outlet or uplink.",
+        phonePath: "PC ──► [IP Phone] ──► (Switch blocked)",
         micro1: "Initializing capture and probing interface...",
-        micro2: "Clearing Spanning Tree (STP) broadcast window...",
+        micro2: "Clearing Spanning Tree (STP) window...",
         micro3: "Listening for Layer 2 frames (CDP / LLDP-MED)...",
         micro4: "Extracting Voice policies and switch telemetry...",
         micro5: "Synthesizing inventory and deduplicating endpoints..."
@@ -1371,14 +1634,18 @@
       localStorage.setItem('sre_lang', currentLang);
       applyTranslations();
       renderDevices();
+      if (document.getElementById('tabTopology')?.classList.contains('active')) {
+        drawTopologyGraph();
+      }
     }
 
     // --- State Variables ---
     let isScanning = false;
     let timerInterval = null;
     let currentInventory = { devices: [] };
+    let lastCarrierUp = null;
 
-    // --- Watchdog Heartbeat (Ensures clean Go shutdown upon window close) ---
+    // --- Watchdog Heartbeat ---
     setInterval(() => {
       fetch('/api/ping').catch(() => {});
     }, 2000);
@@ -1387,40 +1654,18 @@
       navigator.sendBeacon('/api/shutdown');
     });
 
-    // --- Real-Time Signal Pulse Canvas ---
-    const pCanvas = document.getElementById('pulseCanvas');
-    const pCtx = pCanvas.getContext('2d');
-    let pWidth, pHeight;
-    let pulseStep = 0;
-
-    function resizePulseCanvas() {
-      pWidth = pCanvas.width = window.innerWidth;
-      pHeight = pCanvas.height = window.innerHeight;
+    // --- Escaping & Helpers ---
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
     }
-    window.addEventListener('resize', resizePulseCanvas);
-    resizePulseCanvas();
 
-    function drawPulse() {
-      pCtx.clearRect(0, 0, pWidth, pHeight);
-      pCtx.lineWidth = 1.5;
-      pCtx.strokeStyle = isScanning ? 'rgba(134, 102, 176, 0.45)' : 'rgba(255, 255, 255, 0.04)';
-
-      pCtx.beginPath();
-      const midY = pHeight * 0.4;
-      pCtx.moveTo(0, midY);
-
-      for (let x = 0; x < pWidth; x += 15) {
-        let wave = Math.sin((x * 0.015) + pulseStep) * 6;
-        if (isScanning) {
-          wave += (Math.random() - 0.5) * 14;
-        }
-        pCtx.lineTo(x, midY + wave);
-      }
-      pCtx.stroke();
-      pulseStep += isScanning ? 0.08 : 0.015;
-      requestAnimationFrame(drawPulse);
-    }
-    drawPulse();
+    const COPY_ICON_SVG = '<svg class="copy-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
 
     // --- Toast & Copy Helpers ---
     function showToast(msg, type = 'info') {
@@ -1429,16 +1674,16 @@
       document.getElementById('toastMsg').textContent = msg;
 
       if (type === 'success' || type === 'zap') {
-        iconWrapper.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
-        toast.style.borderColor = 'var(--accent)';
+        iconWrapper.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        toast.style.borderColor = 'var(--success)';
       } else if (type === 'warn' || type === 'warning') {
-        iconWrapper.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
+        iconWrapper.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
         toast.style.borderColor = 'var(--warn)';
       } else if (type === 'error') {
-        iconWrapper.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
+        iconWrapper.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
         toast.style.borderColor = 'var(--danger)';
       } else {
-        iconWrapper.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
+        iconWrapper.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
         toast.style.borderColor = 'var(--accent)';
       }
 
@@ -1447,24 +1692,44 @@
     }
 
     function copyText(txt) {
-      if (!txt || txt === '-') return;
-      navigator.clipboard.writeText(txt).then(() => {
-        showToast(currentLang === 'es' ? `Copiado: ${txt}` : `Copied: ${txt}`);
-      });
+      if (!txt || txt === '-' || txt === 'N/A') return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          showToast(currentLang === 'es' ? `Copiado: ${txt}` : `Copied: ${txt}`);
+        }).catch(() => {});
+      }
     }
+
+    function copyRawJson() {
+      const raw = document.getElementById('rawText');
+      if (!raw || !raw.value) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw.value).then(() => {
+          showToast(currentLang === 'es' ? 'JSON copiado al portapapeles' : 'JSON copied to clipboard', 'success');
+        }).catch(() => {});
+      }
+    }
+
+    // Delegated click listener for safe copyable elements (Zero inline onclick / Zero XSS)
+    document.getElementById('cardsView').addEventListener('click', (e) => {
+      const el = e.target.closest('.copyable');
+      if (el && el.dataset.copy) {
+        copyText(el.dataset.copy);
+      }
+    });
 
     function toggleDownloadMenu() {
       document.getElementById('downloadMenu').classList.toggle('show-dropdown');
     }
 
-    window.onclick = function(e) {
+    window.addEventListener('click', (e) => {
       if (!e.target.closest('.download-dropdown')) {
-        document.getElementById('downloadMenu').classList.remove('show-dropdown');
+        document.getElementById('downloadMenu')?.classList.remove('show-dropdown');
       }
-    };
+    });
 
     // --- Adapter Loading & Link Validation ---
-    async function loadAdapters(preserveSelection = true) {
+    async function loadAdapters(preserveSelection = true, runValidate = true) {
       try {
         const sel = document.getElementById('adapterSelect');
         const prevValue = preserveSelection && sel ? sel.value : '';
@@ -1501,11 +1766,27 @@
           sel.selectedIndex = firstUpIndex;
         }
 
-        if (!isScanning) {
+        if (runValidate && !isScanning) {
           validateSelected();
         }
       } catch (err) {
-        console.error("Error loading adapters:", err);
+        console.error('Error loading adapters:', err);
+      }
+    }
+
+    function updateHeaderCarrierPill(isUp) {
+      const pill = document.getElementById('headerCarrierPill');
+      const txt = document.getElementById('headerCarrierText');
+      if (!pill || !txt) return;
+      pill.classList.remove('up', 'down');
+      if (isUp === true) {
+        pill.classList.add('up');
+        txt.textContent = 'CARRIER UP';
+      } else if (isUp === false) {
+        pill.classList.add('down');
+        txt.textContent = 'CARRIER DOWN';
+      } else {
+        txt.textContent = 'LINK CHECK';
       }
     }
 
@@ -1522,29 +1803,45 @@
       try {
         const res = await fetch(`/api/validate?adapter=${encodeURIComponent(adapter)}`);
         const v = await res.json();
-        card.className = 'validation-card ' + (v.is_up ? 'ok' : 'error');
-        sum.textContent = v.status_summary;
-        ind.innerHTML = `<span class="carrier-indicator ${v.is_up ? 'up' : 'down'}"><span class="dot"></span> ${v.is_up ? 'CARRIER UP' : 'CARRIER DOWN'}</span>`;
+        const isUp = Boolean(v.is_up);
+        card.className = 'telemetry-box ' + (isUp ? 'ok' : 'error');
+        sum.textContent = v.status_summary || (isUp ? 'Link Ready' : 'No Carrier');
+        ind.innerHTML = `<span class="carrier-indicator ${isUp ? 'up' : 'down'}"><span class="dot"></span> ${isUp ? 'UP' : 'DOWN'}</span>`;
+        updateHeaderCarrierPill(isUp);
+
+        const ipStr = v.ipv4_addresses && v.ipv4_addresses.length
+          ? escapeHtml(v.ipv4_addresses.join(', '))
+          : (currentLang === 'es' ? 'Sin IP' : 'No IP');
+        const gwStr = v.gateway ? escapeHtml(v.gateway) : 'N/A';
 
         badges.innerHTML = `
-          <div class="v-chip"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg> <span>Carrier:</span> <strong>${v.is_up ? 'UP' : 'DOWN'}</strong></div>
-          <div class="v-chip"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> <span>IP:</span> <strong>${v.ipv4_addresses && v.ipv4_addresses.length ? v.ipv4_addresses.join(', ') : (currentLang === 'es' ? 'Sin IP' : 'No IP')}</strong></div>
-          <div class="v-chip"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg> <span>Gateway:</span> <strong>${v.gateway || 'N/A'} (${v.gateway_alive ? 'OK' : 'FAIL'})</strong></div>
-          <div class="v-chip"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg> <span>DNS:</span> <strong>${v.dns_resolving ? 'OK' : 'FAIL'}</strong></div>
-          <div class="v-chip"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span>TLS:</span> <strong>${v.secure_channel_ok ? 'OK' : 'FAIL'}</strong></div>
+          <div class="t-cell full">
+            <span class="t-label">IPv4</span>
+            <span class="t-value">${ipStr}</span>
+          </div>
+          <div class="t-cell">
+            <span class="t-label">Gateway</span>
+            <span class="t-value ${v.gateway_alive ? 'ok' : 'fail'}">${gwStr} (${v.gateway_alive ? 'OK' : 'FAIL'})</span>
+          </div>
+          <div class="t-cell">
+            <span class="t-label">DNS / TLS</span>
+            <span class="t-value ${v.dns_resolving && v.secure_channel_ok ? 'ok' : 'fail'}">DNS:${v.dns_resolving ? 'OK' : 'FAIL'} TLS:${v.secure_channel_ok ? 'OK' : 'FAIL'}</span>
+          </div>
         `;
 
         const autoEnabled = document.getElementById('autoToggle')?.checked;
         const isInitialOpen = (lastCarrierUp === null);
-        lastCarrierUp = v.is_up;
-
-        if (isInitialOpen && v.is_up === true && autoEnabled && !isScanning) {
-          showToast(currentLang === 'es' ? "Enlace detectado al inicio. Auto-extracción..." : "Link detected on launch. Auto-extracting...", "success");
-          setTimeout(() => { if (!isScanning) toggleScan(); }, 800);
+        if (isInitialOpen) {
+          lastCarrierUp = isUp;
+          if (isUp === true && autoEnabled && !isScanning) {
+            showToast(currentLang === 'es' ? 'Enlace detectado al inicio. Auto-extracción...' : 'Link detected on launch. Auto-extracting...', 'success');
+            setTimeout(() => { if (!isScanning) toggleScan(); }, 800);
+          }
         }
       } catch (err) {
-        card.className = 'validation-card error';
+        card.className = 'telemetry-box error';
         sum.textContent = currentLang === 'es' ? 'Error al verificar enlace.' : 'Link verification error.';
+        updateHeaderCarrierPill(false);
       }
     }
 
@@ -1583,173 +1880,248 @@
         const card = document.createElement('div');
         card.className = 'switch-card';
 
-        const verdict = d.verdict || 'PASS';
-        const verdictLower = verdict.toLowerCase();
+        const isPhone = d.is_phone === true;
+        const rawVerdict = String(d.verdict || (isPhone ? 'WARN' : 'PASS')).toUpperCase();
+        const verdictClass = ({ PASS: 'pass', WARN: 'warn', FAIL: 'fail' }[rawVerdict]) || (isPhone ? 'warn' : 'pass');
 
-        const dataVlanText = d.vlan ? `VLAN ${d.vlan}` : t('nativeVlan');
-        const voiceVlanText = d.voice_vlan ? `VLAN ${d.voice_vlan}` : t('noVoice');
+        const switchName = escapeHtml(d.switch_name || (isPhone ? 'IP Phone' : 'Switch'));
+        const proto = escapeHtml(d.protocol || 'LLDP');
+        const modelText = escapeHtml(d.model || d.system_description || 'Network Hardware');
+        const portText = escapeHtml(d.port || '-');
+        const ipText = escapeHtml(d.switch_ip || 'N/A');
+        const macText = escapeHtml(d.chassis_id || '-');
+        const adapterText = escapeHtml(d.local_adapter || '-');
+        const timesSeen = escapeHtml(d.times_seen ?? 1);
+        const tagHtml = d.tag
+          ? `<span class="badge-tag"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>${escapeHtml(d.tag)}</span>`
+          : '';
+
+        const dataVlanText = d.vlan ? `VLAN ${escapeHtml(d.vlan)}` : t('nativeVlan');
+        const voiceVlanText = d.voice_vlan ? `VLAN ${escapeHtml(d.voice_vlan)}` : t('noVoice');
         const voiceTaggedStr = d.voice_tagged ? 'Tagged 802.1Q' : 'Untagged';
+        const voiceSource = escapeHtml(d.voice_vlan_source || 'LLDP-MED');
+        const voiceCos = escapeHtml(d.voice_cos || 5);
+
+        const pathStripHtml = isPhone
+          ? `<div class="path-strip phone-path">${escapeHtml(t('phonePath'))}</div>`
+          : `<div class="path-strip">PC ──► ${switchName} (${portText}) [D: ${d.vlan ? 'VLAN ' + escapeHtml(d.vlan) : '-'} | V: ${d.voice_vlan ? 'VLAN ' + escapeHtml(d.voice_vlan) : '-'}]</div>`;
+
+        const phoneOrVlanHtml = isPhone
+          ? `<div class="phone-banner">
+               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                 <line x1="12" y1="9" x2="12" y2="13"></line>
+                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
+               </svg>
+               <span>${escapeHtml(t('phoneWarning'))}</span>
+             </div>`
+          : `<div class="vlan-pair">
+               <div class="channel-box data">
+                 <div class="channel-header">
+                   <span>${t('dataChannel')}</span>
+                   <span>802.1Q</span>
+                 </div>
+                 <div class="channel-vlan">${dataVlanText}</div>
+                 <div class="channel-meta">${d.switch_ip ? 'IP: ' + ipText : (currentLang === 'es' ? 'Sin IP' : 'No IP')}</div>
+               </div>
+               <div class="channel-box voice">
+                 <div class="channel-header">
+                   <span>${t('voiceChannel')}</span>
+                   <span>${voiceSource}</span>
+                 </div>
+                 <div class="channel-vlan">${voiceVlanText}</div>
+                 <div class="channel-meta">${d.voice_vlan ? `${voiceTaggedStr} · CoS ${voiceCos}` : (currentLang === 'es' ? 'Sin VoIP' : 'No VoIP')}</div>
+               </div>
+             </div>`;
+
+        const lastSeenStr = d.last_seen ? escapeHtml(new Date(d.last_seen).toLocaleTimeString()) : '-';
+        const verdictReason = d.verdict_reason ? escapeHtml(d.verdict_reason) : '';
 
         card.innerHTML = `
-          <div class="card-accent-bar ${verdictLower}"></div>
+          <div class="card-accent-bar ${verdictClass}"></div>
           <div class="card-top">
             <div class="switch-identity">
-              <h2 onclick="copyText('${escapeHtml(d.switch_name)}')">
-                ${escapeHtml(d.switch_name || 'Switch')}
-                <span class="badge-proto">${d.protocol}</span>
-                ${d.tag ? `• <span style="color: #CBB4E8; font-weight:700;"><svg class="v-icon" style="width:10px; height:10px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg> ${escapeHtml(d.tag)}</span>` : ''}
-              </h2>
-              <span class="switch-model">${escapeHtml(d.model || d.system_description || 'Switch Hardware')}</span>
+              <div class="switch-title-row">
+                <span class="switch-name-btn copyable" data-copy="${switchName}">
+                  ${switchName} ${COPY_ICON_SVG}
+                </span>
+                <span class="badge-proto">${proto}</span>
+                ${tagHtml}
+              </div>
+              <span class="switch-model">${modelText}</span>
             </div>
-            <div class="card-badges">
-              <span class="badge-verdict ${verdictLower}">${verdict}</span>
-            </div>
+            <span class="badge-verdict ${verdictClass}">${escapeHtml(rawVerdict)}</span>
           </div>
 
-          <!-- Horizontal Interior: Left Channels, Right Details -->
-          <div class="card-body-row">
-            <div class="channels-column">
-              <div class="channel-box data">
-                <div class="channel-header">
-                  <span>${t('dataChannel')}</span>
-                  <span>802.1Q</span>
-                </div>
-                <div class="channel-vlan">${dataVlanText}</div>
-                <div class="channel-meta">${d.switch_ip ? 'IP: ' + escapeHtml(d.switch_ip) : (currentLang === 'es' ? 'Sin IP' : 'No IP')}</div>
-              </div>
+          ${pathStripHtml}
+          ${phoneOrVlanHtml}
 
-              <div class="channel-box voice">
-                <div class="channel-header">
-                  <span>${t('voiceChannel')}</span>
-                  <span>${d.voice_vlan_source || 'LLDP-MED'}</span>
-                </div>
-                <div class="channel-vlan">${voiceVlanText}</div>
-                <div class="channel-meta">${d.voice_vlan ? `${voiceTaggedStr} • CoS ${d.voice_cos || 5}` : (currentLang === 'es' ? 'Sin VoIP' : 'No VoIP')}</div>
-              </div>
+          <div class="meta-grid">
+            <div class="detail-row">
+              <span class="label">${t('switchPort')}</span>
+              <span class="value copyable" data-copy="${escapeHtml(d.port || '')}">${portText} ${COPY_ICON_SVG}</span>
             </div>
-
-            <div class="details-column">
-              <div class="detail-row">
-                <span class="label">${t('switchPort')}</span>
-                <span class="value" onclick="copyText('${escapeHtml(d.port)}')">${escapeHtml(d.port || '-')} <svg class="copy-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span>
-              </div>
-              <div class="detail-row">
-                <span class="label">${t('mgmtIP')}</span>
-                <span class="value" onclick="copyText('${escapeHtml(d.switch_ip)}')">${escapeHtml(d.switch_ip || 'N/A')} <svg class="copy-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span>
-              </div>
-              <div class="detail-row">
-                <span class="label">${t('chassisMAC')}</span>
-                <span class="value" onclick="copyText('${escapeHtml(d.chassis_id)}')">${escapeHtml(d.chassis_id || '-')}</span>
-              </div>
-              <div class="detail-row">
-                <span class="label">${t('localAdapter')}</span>
-                <span class="value">${escapeHtml(d.local_adapter || '-')} <span style="color:#CBB4E8; margin-left:3px;">${d.times_seen}x</span></span>
-              </div>
+            <div class="detail-row">
+              <span class="label">${t('mgmtIP')}</span>
+              <span class="value copyable" data-copy="${escapeHtml(d.switch_ip || '')}">${ipText} ${COPY_ICON_SVG}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">${t('chassisMAC')}</span>
+              <span class="value copyable" data-copy="${escapeHtml(d.chassis_id || '')}">${macText} ${COPY_ICON_SVG}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">${t('localAdapter')}</span>
+              <span class="value">${adapterText} <span style="color: var(--accent);">${timesSeen}x</span></span>
             </div>
           </div>
 
           <div class="card-footer">
-            <span><svg class="v-icon" style="width:10px; height:10px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${new Date(d.last_seen).toLocaleTimeString()}</span>
-            <span>${d.verdict_reason ? escapeHtml(d.verdict_reason) : ''}</span>
+            <span>${lastSeenStr}</span>
+            <span>${verdictReason}</span>
           </div>
         `;
         container.appendChild(card);
       });
     }
 
-    // --- Interactive Topology Graph Canvas ---
+    // --- Topology Graph Canvas ---
     const tCanvas = document.getElementById('topoCanvas');
     const tCtx = tCanvas.getContext('2d');
 
     function resizeTopoCanvas() {
-      tCanvas.width = tCanvas.offsetWidth;
-      tCanvas.height = tCanvas.offsetHeight;
+      tCanvas.width = tCanvas.offsetWidth || 720;
+      tCanvas.height = tCanvas.offsetHeight || 460;
     }
+
     window.addEventListener('resize', () => {
-      resizeTopoCanvas();
-      drawTopologyGraph();
+      if (document.getElementById('tabTopology')?.classList.contains('active')) {
+        resizeTopoCanvas();
+        drawTopologyGraph();
+      }
     });
+
+    function drawRoundedBox(ctx, x, y, w, h, r) {
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+    }
 
     function drawTopologyGraph() {
       resizeTopoCanvas();
-      tCtx.clearRect(0, 0, tCanvas.width, tCanvas.height);
+      const w = tCanvas.width;
+      const h = tCanvas.height;
+      tCtx.clearRect(0, 0, w, h);
+
+      const cs = getComputedStyle(document.body);
+      const gridColor = cs.getPropertyValue('--border').trim() || '#222B38';
+      const cardColor = cs.getPropertyValue('--card').trim() || '#161D26';
+      const textColor = cs.getPropertyValue('--text').trim() || '#E6EDF3';
+      const mutedColor = cs.getPropertyValue('--text-muted').trim() || '#8B98A9';
+      const accentColor = cs.getPropertyValue('--accent').trim() || '#0EA5E9';
+      const dataColor = cs.getPropertyValue('--data-color').trim() || '#38BDF8';
+      const voiceColor = cs.getPropertyValue('--voice-color').trim() || '#A78BFA';
+      const warnColor = cs.getPropertyValue('--warn').trim() || '#F59E0B';
+
+      // Subtle instrument grid background
+      tCtx.strokeStyle = gridColor;
+      tCtx.lineWidth = 0.5;
+      for (let gx = 24; gx < w; gx += 24) {
+        tCtx.beginPath();
+        tCtx.moveTo(gx, 0);
+        tCtx.lineTo(gx, h);
+        tCtx.stroke();
+      }
+      for (let gy = 24; gy < h; gy += 24) {
+        tCtx.beginPath();
+        tCtx.moveTo(0, gy);
+        tCtx.lineTo(w, gy);
+        tCtx.stroke();
+      }
 
       const devices = currentInventory.devices || [];
       if (devices.length === 0) {
-        tCtx.fillStyle = '#6B7280';
+        tCtx.fillStyle = mutedColor;
         tCtx.font = '13px sans-serif';
         tCtx.textAlign = 'center';
-        tCtx.fillText(t('emptyState').replace('<br>', ' '), tCanvas.width / 2, tCanvas.height / 2);
+        tCtx.fillText(t('emptyState').replace(/<br\s*\/?>/gi, ' '), w / 2, h / 2);
         return;
       }
 
-      // Group devices by Switch Name
       const switchMap = {};
       devices.forEach(d => {
-        const sw = d.switch_name || 'Switch Core';
+        const sw = d.switch_name || (d.is_phone ? 'IP Phone' : 'Switch Core');
         if (!switchMap[sw]) switchMap[sw] = [];
         switchMap[sw].push(d);
       });
 
       const switches = Object.keys(switchMap);
-      const centerX = tCanvas.width / 2;
-      const centerY = tCanvas.height / 2;
+      const centerY = h / 2;
 
       switches.forEach((swName, swIdx) => {
-        const swX = switches.length === 1 ? centerX : (tCanvas.width / (switches.length + 1)) * (swIdx + 1);
-        const swY = centerY - 60;
+        const swX = switches.length === 1 ? w / 2 : (w / (switches.length + 1)) * (swIdx + 1);
+        const swY = centerY - 70;
         const ports = switchMap[swName];
+        const allPhones = ports.every(p => p.is_phone === true);
 
-        // Draw Switch Node (Central Hub)
-        tCtx.fillStyle = '#8666b0';
-        tCtx.shadowColor = 'rgba(134, 102, 176, 0.45)';
-        tCtx.shadowBlur = 16;
+        // Hub Node
+        tCtx.fillStyle = cardColor;
+        tCtx.strokeStyle = allPhones ? warnColor : accentColor;
+        tCtx.lineWidth = 2;
         tCtx.beginPath();
-        tCtx.roundRect(swX - 90, swY - 26, 180, 52, 12);
+        drawRoundedBox(tCtx, swX - 96, swY - 26, 192, 52, 6);
         tCtx.fill();
-        tCtx.shadowBlur = 0;
+        tCtx.stroke();
 
-        tCtx.fillStyle = '#FFFFFF';
-        tCtx.font = 'bold 13px sans-serif';
+        tCtx.fillStyle = textColor;
+        tCtx.font = 'bold 12px monospace';
         tCtx.textAlign = 'center';
-        tCtx.fillText(swName, swX, swY);
+        tCtx.fillText(swName.slice(0, 24), swX, swY - 2);
 
-        tCtx.fillStyle = '#E8DEF8';
+        tCtx.fillStyle = allPhones ? warnColor : accentColor;
         tCtx.font = '10px monospace';
-        tCtx.fillText(`[${ports.length} Port(s)]`, swX, swY + 14);
+        tCtx.fillText(allPhones ? '[IP PHONE / LLDP BLOCKED]' : `[${ports.length} PORT(S)]`, swX, swY + 14);
 
-        // Draw Branching Port Nodes
         ports.forEach((p, pIdx) => {
-          const angleStep = Math.PI / (ports.length + 1);
-          const angle = angleStep * (pIdx + 1);
-          const portX = swX + (pIdx - (ports.length - 1) / 2) * 160;
-          const portY = swY + 150;
+          const portX = swX + (pIdx - (ports.length - 1) / 2) * 165;
+          const portY = swY + 148;
+          const isPhone = p.is_phone === true;
+          const nodeStroke = isPhone ? warnColor : (p.voice_vlan ? voiceColor : dataColor);
 
-          // Connecting line
-          tCtx.strokeStyle = 'rgba(134, 102, 176, 0.35)';
-          tCtx.lineWidth = 2;
-          tCtx.beginPath();
-          tCtx.moveTo(swX, swY + 26);
-          tCtx.bezierCurveTo(swX, swY + 80, portX, portY - 60, portX, portY - 24);
-          tCtx.stroke();
-
-          // Port Box Node
-          tCtx.fillStyle = '#181E2C';
-          tCtx.strokeStyle = p.voice_vlan ? '#A385CE' : '#6393E8';
+          tCtx.strokeStyle = nodeStroke;
           tCtx.lineWidth = 1.5;
           tCtx.beginPath();
-          tCtx.roundRect(portX - 70, portY - 24, 140, 48, 8);
+          tCtx.moveTo(swX, swY + 26);
+          tCtx.bezierCurveTo(swX, swY + 78, portX, portY - 58, portX, portY - 24);
+          tCtx.stroke();
+
+          tCtx.fillStyle = cardColor;
+          tCtx.strokeStyle = nodeStroke;
+          tCtx.lineWidth = 1.5;
+          tCtx.beginPath();
+          drawRoundedBox(tCtx, portX - 74, portY - 24, 148, 48, 5);
           tCtx.fill();
           tCtx.stroke();
 
-          tCtx.fillStyle = '#F3F4F6';
+          tCtx.fillStyle = isPhone ? warnColor : textColor;
           tCtx.font = 'bold 11px monospace';
-          tCtx.fillText(p.port || 'Port', portX, portY - 6);
+          tCtx.fillText((p.port || 'Port').slice(0, 20), portX, portY - 5);
 
-          tCtx.fillStyle = '#9CA3AF';
-          tCtx.font = '10px sans-serif';
-          const vlanInfo = `D: ${p.vlan || '-'}` + (p.voice_vlan ? ` | V: ${p.voice_vlan}` : '');
-          tCtx.fillText(vlanInfo, portX, portY + 12);
+          tCtx.fillStyle = mutedColor;
+          tCtx.font = '10px monospace';
+          const vlanInfo = isPhone
+            ? 'WARN: IP PHONE'
+            : `D:${p.vlan || '-'}` + (p.voice_vlan ? ` | V:${p.voice_vlan}` : '');
+          tCtx.fillText(vlanInfo, portX, portY + 13);
         });
       });
     }
@@ -1759,7 +2131,7 @@
       if (!isScanning) return;
       try {
         await fetch('/api/stop', { method: 'POST' });
-        showToast(currentLang === 'es' ? "Escaneo detenido" : "Scan stopped", 'info');
+        showToast(currentLang === 'es' ? 'Escaneo detenido' : 'Scan stopped', 'info');
       } catch (e) {}
       finishScanUI();
     }
@@ -1785,7 +2157,7 @@
         showToast(currentLang === 'es' ? 'Seleccione un adaptador de red físico primero.' : 'Select a physical adapter first.', 'warn');
         return;
       }
-      const duration = parseInt(document.getElementById('durationInput').value) || 62;
+      const duration = parseInt(document.getElementById('durationInput').value, 10) || 62;
       const append = document.getElementById('appendToggle').checked;
       const tag = document.getElementById('tagInput').value;
 
@@ -1801,6 +2173,8 @@
       const timer = document.getElementById('progressTimer');
       const micro = document.getElementById('microStateText');
       fill.style.width = '0%';
+      timer.textContent = `0s / ${duration}s`;
+      micro.textContent = t('micro1');
 
       timerInterval = setInterval(() => {
         elapsed++;
@@ -1825,8 +2199,8 @@
         });
         const data = await res.json();
         if (data.error) {
-          if (data.error.includes("detenido por el usuario")) {
-            showToast(currentLang === 'es' ? "Escaneo detenido" : "Scan stopped", 'info');
+          if (data.error.includes('detenido por el usuario')) {
+            showToast(currentLang === 'es' ? 'Escaneo detenido' : 'Scan stopped', 'info');
           } else {
             showToast(data.error, 'warn');
           }
@@ -1834,10 +2208,15 @@
           currentInventory = data;
           renderDevices();
           drawTopologyGraph();
-          showToast(currentLang === 'es' ? `Escaneo completado: ${data.devices ? data.devices.length : 0} switches` : `Scan completed: ${data.devices ? data.devices.length : 0} switches`, 'success');
+          showToast(
+            currentLang === 'es'
+              ? `Escaneo completado: ${data.devices ? data.devices.length : 0} puntos`
+              : `Scan completed: ${data.devices ? data.devices.length : 0} endpoints`,
+            'success'
+          );
         }
       } catch (err) {
-        showToast("Error: " + err.message, 'error');
+        showToast('Error: ' + err.message, 'error');
       } finally {
         finishScanUI();
       }
@@ -1854,16 +2233,16 @@
       document.getElementById('textView').style.display = tab === 'text' ? 'block' : 'none';
 
       if (tab === 'topology') {
-        setTimeout(drawTopologyGraph, 50);
+        setTimeout(drawTopologyGraph, 30);
       }
     }
 
     async function clearResults() {
-      const confirmMsg = currentLang === 'es' ? "¿Desea limpiar el inventario acumulado actual?" : "Clear current cumulative inventory?";
+      const confirmMsg = currentLang === 'es' ? '¿Desea limpiar el inventario acumulado actual?' : 'Clear current cumulative inventory?';
       if (confirm(confirmMsg)) {
         await fetch('/api/clear', { method: 'POST' });
         loadInventory();
-        showToast(currentLang === 'es' ? "Inventario reiniciado" : "Inventory cleared", 'info');
+        showToast(currentLang === 'es' ? 'Inventario reiniciado' : 'Inventory cleared', 'info');
       }
     }
 
@@ -1873,21 +2252,27 @@
     }
 
     function closeSettings(e) {
-      if (!e || e.target === document.getElementById('settingsModal') || e.target.tagName === 'BUTTON') {
+      if (!e || e.target === document.getElementById('settingsModal') || e.target.closest('button')) {
         document.getElementById('settingsModal').classList.remove('open');
       }
     }
 
     function changeTheme(theme) {
+      const normalized = theme === 'obsidian' ? 'field-dark' : (theme === 'clean-slate' ? 'clean-daylight' : theme);
       document.body.className = '';
-      if (theme === 'high-contrast') document.body.classList.add('theme-high-contrast');
-      else if (theme === 'clean-slate') document.body.classList.add('theme-clean-slate');
-      localStorage.setItem('sre_theme', theme);
+      if (normalized === 'high-contrast') document.body.classList.add('theme-high-contrast');
+      else if (normalized === 'clean-daylight') document.body.classList.add('theme-clean-daylight');
+      localStorage.setItem('sre_theme', normalized);
+      const sel = document.getElementById('themeSelect');
+      if (sel && sel.value !== normalized) sel.value = normalized;
+      if (document.getElementById('tabTopology')?.classList.contains('active')) {
+        drawTopologyGraph();
+      }
     }
 
     // --- Keyboard Shortcuts ---
     window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -1905,46 +2290,52 @@
       }
     });
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    // --- Auto Extraction & Hot-Plug Monitor ---
-    let lastCarrierUp = null;
-    setInterval(async () => {
-      const autoEnabled = document.getElementById('autoToggle')?.checked;
-      const sel = document.getElementById('adapterSelect');
-      const adapter = sel ? sel.value : '';
-      if (!adapter) return;
-
+    // --- Auto Extraction & Fast Non-Overlapping Carrier Monitor (1s via /api/carrier) ---
+    async function pollCarrier() {
       try {
-        const res = await fetch(`/api/validate?adapter=${encodeURIComponent(adapter)}`);
-        if (!res.ok) return;
-        const v = await res.json();
+        const autoEnabled = document.getElementById('autoToggle')?.checked;
+        const sel = document.getElementById('adapterSelect');
+        const adapter = sel ? sel.value : '';
+        if (adapter) {
+          const res = await fetch(`/api/carrier?adapter=${encodeURIComponent(adapter)}`);
+          if (res.ok) {
+            const c = await res.json();
+            const isUp = Boolean(c.is_up);
+            updateHeaderCarrierPill(isUp);
 
-        if (lastCarrierUp === false && v.is_up === true && autoEnabled && !isScanning) {
-          showToast(currentLang === 'es' ? "Enlace detectado. Iniciando auto-extracción..." : "Link detected. Starting auto-extraction...", "success");
-          validateSelected();
-          setTimeout(() => { if (!isScanning) toggleScan(); }, 1200);
-        } else if (lastCarrierUp === true && v.is_up === false) {
-          showToast(currentLang === 'es' ? "Enlace desconectado. Esperando punto de red..." : "Link disconnected. Waiting for port...", "info");
-          validateSelected();
+            if (lastCarrierUp === false && isUp === true) {
+              lastCarrierUp = true;
+              loadAdapters(true, false);
+              validateSelected();
+              if (autoEnabled && !isScanning) {
+                showToast(currentLang === 'es' ? 'Enlace detectado. Iniciando auto-extracción...' : 'Link detected. Starting auto-extraction...', 'success');
+                setTimeout(() => { if (!isScanning) toggleScan(); }, 1200);
+              }
+            } else if (lastCarrierUp === true && isUp === false) {
+              lastCarrierUp = false;
+              loadAdapters(true, false);
+              validateSelected();
+              showToast(currentLang === 'es' ? 'Enlace desconectado. Esperando punto de red...' : 'Link disconnected. Waiting for port...', 'info');
+            } else if (lastCarrierUp === null) {
+              lastCarrierUp = isUp;
+            }
+          }
         }
-        lastCarrierUp = v.is_up;
       } catch (e) {}
-    }, 2500);
+      setTimeout(pollCarrier, 1000);
+    }
+    setTimeout(pollCarrier, 1200);
 
-    // Periodic detection of hot-plugged USB-C Ethernet adapters (every 6 seconds)
+    // Periodic detection of hot-plugged USB-C Ethernet adapters (every 6 seconds, without clobbering carrier state)
     setInterval(() => {
       if (!isScanning) {
-        loadAdapters(true);
+        loadAdapters(true, false);
       }
     }, 6000);
 
     // Initial setup
     const savedTheme = localStorage.getItem('sre_theme');
     if (savedTheme) {
-      document.getElementById('themeSelect').value = savedTheme;
       changeTheme(savedTheme);
     }
     applyTranslations();

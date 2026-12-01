@@ -5,7 +5,9 @@ import (
 	"context"
 	"encoding/hex"
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -28,6 +30,109 @@ func (e *WindowsETWCapture) Capture(ctx context.Context, adapterName string, dur
 		return nil, fmt.Errorf("la captura de tramas CDP/LLDP por ETW requiere el sistema operativo Windows")
 	}
 
+	if _, err := exec.LookPath("pktmon"); err == nil {
+		results, err := e.captureWithPktmon(ctx, duration)
+		if err == nil {
+			return results, nil
+		}
+		if ctx.Err() != nil {
+			return nil, fmt.Errorf("escaneo detenido por el usuario")
+		}
+	}
+
+	return e.captureWithETW(ctx, adapterName, duration)
+}
+
+func runPktmon(args ...string) (string, error) {
+	cmd := exec.Command("pktmon", args...)
+	cmd.SysProcAttr = sysProcAttrHidden()
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		msg := strings.TrimSpace(string(out))
+		if msg == "" {
+			msg = err.Error()
+		}
+		return string(out), fmt.Errorf("pktmon %s: %s", strings.Join(args, " "), msg)
+	}
+	return string(out), nil
+}
+
+func (e *WindowsETWCapture) captureWithPktmon(ctx context.Context, duration time.Duration) ([]protocol.DiscoveryResult, error) {
+	if ctx.Err() != nil {
+		return nil, fmt.Errorf("escaneo detenido por el usuario")
+	}
+
+	seconds := int(duration.Seconds())
+	if seconds <= 0 {
+		seconds = 65
+	}
+
+	tmpDir, err := os.MkdirTemp("", "sre-pktmon-*")
+	if err != nil {
+		return nil, fmt.Errorf("error creando directorio temporal pktmon: %w", err)
+	}
+	defer os.RemoveAll(tmpDir)
+
+	etlPath := filepath.Join(tmpDir, "capture.etl")
+	pcapPath := filepath.Join(tmpDir, "capture.pcapng")
+
+	// Best-effort cleanup of any stale pktmon session or filters before starting.
+	_, _ = runPktmon("stop")
+	_, _ = runPktmon("filter", "remove")
+	defer func() {
+		_, _ = runPktmon("stop")
+		_, _ = runPktmon("filter", "remove")
+	}()
+
+	filters := [][]string{
+		{"filter", "add", "LLDP-Ether", "-d", "0x88cc"},
+		{"filter", "add", "LLDP-Bridge", "-m", "01-80-C2-00-00-0E"},
+		{"filter", "add", "LLDP-NonTPMR", "-m", "01-80-C2-00-00-03"},
+		{"filter", "add", "LLDP-Cust", "-m", "01-80-C2-00-00-00"},
+		{"filter", "add", "CDP-MC", "-m", "01-00-0C-CC-CC-CC"},
+	}
+	for _, args := range filters {
+		if _, err := runPktmon(args...); err != nil {
+			return nil, err
+		}
+	}
+
+	if _, err := runPktmon("start", "--capture", "--pkt-size", "0", "--comp", "nics", "--file-name", etlPath); err != nil {
+		if _, errRetry := runPktmon("start", "--capture", "--pkt-size", "0", "--file-name", etlPath); errRetry != nil {
+			return nil, errRetry
+		}
+	}
+
+	timer := time.NewTimer(time.Duration(seconds) * time.Second)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return nil, fmt.Errorf("escaneo detenido por el usuario")
+	case <-timer.C:
+	}
+
+	if _, err := runPktmon("stop"); err != nil {
+		return nil, err
+	}
+
+	if _, err := runPktmon("etl2pcap", etlPath, "--out", pcapPath); err != nil {
+		return nil, err
+	}
+
+	data, err := os.ReadFile(pcapPath)
+	if err != nil {
+		return nil, fmt.Errorf("error leyendo archivo pcapng de pktmon: %w", err)
+	}
+
+	frames, err := ExtractFramesFromPcapNG(data)
+	if err != nil {
+		return nil, err
+	}
+
+	return ParseRawFrames(frames), nil
+}
+
+func (e *WindowsETWCapture) captureWithETW(ctx context.Context, adapterName string, duration time.Duration) ([]protocol.DiscoveryResult, error) {
 	seconds := int(duration.Seconds())
 	if seconds <= 0 {
 		seconds = 65
@@ -42,8 +147,8 @@ $etl = Join-Path $env:TEMP ($sn + ".etl")
 $started = $false
 
 try {
-    # 1. Limpieza rigurosa de cualquier sesion colgada previa
-    Get-NetEventSession -ErrorAction SilentlyContinue | ForEach-Object {
+    # 1. Limpieza rigurosa de sesiones colgadas previas propias de SRE Discovery
+    Get-NetEventSession -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'SREDiscovery-*' } | ForEach-Object {
         if ($_.SessionStatus -eq 'Running') {
             Stop-NetEventSession -Name $_.Name -ErrorAction SilentlyContinue | Out-Null
         }
@@ -81,13 +186,13 @@ try {
 
     foreach ($ad in $targetAdapters) {
         try {
-            Add-NetEventNetworkAdapter -Name $ad.Name -PromiscuousMode $true -ErrorAction SilentlyContinue | Out-Null
+            Add-NetEventNetworkAdapter -Name $ad.Name -PromiscuousMode $true -ErrorAction Stop | Out-Null
         } catch {
             Add-NetEventNetworkAdapter -Name $ad.Name -PromiscuousMode $false -ErrorAction SilentlyContinue | Out-Null
         }
     }
 
-    Start-NetEventSession -Name $sn -ErrorAction SilentlyContinue | Out-Null
+    Start-NetEventSession -Name $sn -ErrorAction Stop | Out-Null
     $started = $true
 
     # 5. Espera con margen para superar Spanning Tree y ciclo de broadcast
@@ -139,8 +244,7 @@ try {
 	}
 
 	lines := strings.Split(outBuf.String(), "\n")
-	var results []protocol.DiscoveryResult
-	seenKeys := make(map[string]bool)
+	var frames [][]byte
 
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
@@ -151,27 +255,8 @@ try {
 		if err != nil {
 			continue
 		}
-
-		env := protocol.ParseEnvelope(raw)
-		if env == nil {
-			continue
-		}
-
-		var res *protocol.DiscoveryResult
-		if env.Protocol == "LLDP" {
-			res = protocol.ParseLLDP(raw)
-		} else if env.Protocol == "CDP" {
-			res = protocol.ParseCDP(raw)
-		}
-
-		if res != nil && (res.SwitchName != "" || res.Port != "" || res.ChassisID != "" || res.SourceMAC != "") {
-			key := fmt.Sprintf("%s/%s/%s", res.Protocol, res.SourceMAC, res.Port)
-			if !seenKeys[key] {
-				seenKeys[key] = true
-				results = append(results, *res)
-			}
-		}
+		frames = append(frames, raw)
 	}
 
-	return results, nil
+	return ParseRawFrames(frames), nil
 }

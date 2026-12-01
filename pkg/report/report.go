@@ -32,6 +32,8 @@ type DeviceEntry struct {
 	Protocol          string    `json:"protocol"`
 	ChassisID         string    `json:"chassis_id"`
 	SystemDescription string    `json:"system_description"`
+	NeighborType      string    `json:"neighbor_type,omitempty"`
+	IsPhone           bool      `json:"is_phone,omitempty"`
 	LocalAdapter      string    `json:"local_adapter"`
 	LocalMAC          string    `json:"local_mac"`
 	FirstSeen         time.Time `json:"first_seen"`
@@ -40,6 +42,11 @@ type DeviceEntry struct {
 }
 
 func (dev *DeviceEntry) CalculateVerdict() {
+	if dev.IsPhone {
+		dev.Verdict = "WARN"
+		dev.VerdictReason = "Teléfono IP detectado — bloquea LLDP del switch. Conecte directo a la roseta/uplink"
+		return
+	}
 	if dev.Port == "" && dev.SwitchName == "" {
 		dev.Verdict = "FAIL"
 		dev.VerdictReason = "Sin identificación de switch ni puerto"
@@ -191,6 +198,13 @@ func (inv *Inventory) MergeDevice(d protocol.DiscoveryResult, adapter, mac strin
 			if dev.ChassisID == "" && d.ChassisID != "" {
 				dev.ChassisID = d.ChassisID
 			}
+			if dev.NeighborType == "" && d.NeighborType != "" {
+				dev.NeighborType = d.NeighborType
+			}
+			if d.IsPhone {
+				dev.IsPhone = true
+				dev.NeighborType = "phone"
+			}
 			if dev.LocalAdapter == "" {
 				dev.LocalAdapter = adapter
 			}
@@ -217,6 +231,8 @@ func (inv *Inventory) MergeDevice(d protocol.DiscoveryResult, adapter, mac strin
 		Protocol:          d.Protocol,
 		ChassisID:         d.ChassisID,
 		SystemDescription: d.SystemDescription,
+		NeighborType:      d.NeighborType,
+		IsPhone:           d.IsPhone,
 		LocalAdapter:      adapter,
 		LocalMAC:          mac,
 		FirstSeen:         now,
@@ -330,6 +346,12 @@ func (inv *Inventory) SaveMarkdown(path string) error {
 
 		sb.WriteString(fmt.Sprintf("Punto de red n°%d [%s]:\n", i+1, d.Verdict))
 		sb.WriteString(fmt.Sprintf(" - Veredicto: %s (%s)\n", d.Verdict, d.VerdictReason))
+		if d.NeighborType != "" {
+			sb.WriteString(fmt.Sprintf(" - Tipo de vecino: %s\n", d.NeighborType))
+		}
+		if d.IsPhone {
+			sb.WriteString(" - ADVERTENCIA VOIP: Teléfono IP detectado — bloquea LLDP del switch. Conecte directo a la roseta/uplink\n")
+		}
 		sb.WriteString(fmt.Sprintf(" - Adaptador local: %s\n", adapterStr))
 		sb.WriteString(tagStr)
 		sb.WriteString(fmt.Sprintf(" - Switch Name: %s\n", d.SwitchName))
@@ -363,7 +385,7 @@ func (inv *Inventory) SaveCSV(path string) error {
 
 	header := []string{
 		"SwitchName", "SwitchIP", "Port", "PortDescription", "VLAN", "VoiceVLAN",
-		"Verdict", "Tag", "Model", "Protocol", "ChassisID", "LocalAdapter", "LocalMAC",
+		"Verdict", "NeighborType", "IsPhone", "Tag", "Model", "Protocol", "ChassisID", "LocalAdapter", "LocalMAC",
 		"TimesSeen", "FirstSeen", "LastSeen",
 	}
 	if err := w.Write(header); err != nil {
@@ -379,6 +401,8 @@ func (inv *Inventory) SaveCSV(path string) error {
 			strconv.Itoa(d.VLAN),
 			strconv.Itoa(d.VoiceVLAN),
 			d.Verdict,
+			d.NeighborType,
+			strconv.FormatBool(d.IsPhone),
 			d.Tag,
 			d.Model,
 			d.Protocol,

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"runtime"
@@ -46,6 +47,54 @@ func NewServer(inventoryFile string, shutdownFunc func()) *Server {
 		lastPing:      time.Now(),
 		shutdownFunc:  shutdownFunc,
 	}
+}
+
+func csrfMiddleware(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Metodo no permitido", http.StatusMethodNotAllowed)
+			return
+		}
+		if origin := r.Header.Get("Origin"); origin != "" {
+			u, err := url.Parse(origin)
+			if err != nil || u.Host == "" {
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+			hostname := strings.ToLower(u.Hostname())
+			isLocal := hostname == "localhost" || hostname == "127.0.0.1"
+			matchesHost := r.Host != "" && strings.EqualFold(u.Host, r.Host)
+			if !isLocal && !matchesHost {
+				http.Error(w, "Forbidden", http.StatusForbidden)
+				return
+			}
+		}
+		next(w, r)
+	}
+}
+
+func exportViaTempFile(w http.ResponseWriter, pattern, contentType, filename string, saveFn func(string) error) {
+	tmpFile, err := os.CreateTemp("", pattern)
+	if err != nil {
+		http.Error(w, "Error creando archivo temporal", http.StatusInternalServerError)
+		return
+	}
+	tmpPath := tmpFile.Name()
+	_ = tmpFile.Close()
+	defer os.Remove(tmpPath)
+
+	if err := saveFn(tmpPath); err != nil {
+		http.Error(w, "Error generando reporte", http.StatusInternalServerError)
+		return
+	}
+	data, err := os.ReadFile(tmpPath)
+	if err != nil {
+		http.Error(w, "Error leyendo reporte generado", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Disposition", "attachment; filename="+filename)
+	w.Header().Set("Content-Type", contentType)
+	_, _ = w.Write(data)
 }
 
 func (s *Server) routes() http.Handler {
@@ -88,6 +137,16 @@ func (s *Server) routes() http.Handler {
 		json.NewEncoder(w).Encode(adapters)
 	})
 
+	mux.HandleFunc("/api/carrier", func(w http.ResponseWriter, r *http.Request) {
+		adapter := r.URL.Query().Get("adapter")
+		isUp, resolved := link.CheckCarrier(adapter)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"adapter": resolved,
+			"is_up":   isUp,
+		})
+	})
+
 	mux.HandleFunc("/api/validate", func(w http.ResponseWriter, r *http.Request) {
 		adapter := r.URL.Query().Get("adapter")
 		remote := r.URL.Query().Get("remote")
@@ -103,11 +162,8 @@ func (s *Server) routes() http.Handler {
 		json.NewEncoder(w).Encode(s.currentInv)
 	})
 
-	mux.HandleFunc("/api/scan", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			http.Error(w, "Metodo no permitido", 405)
-			return
-		}
+	mux.HandleFunc("/api/scan", csrfMiddleware(func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 
 		s.mu.Lock()
 		if s.isScanning {
@@ -165,9 +221,9 @@ func (s *Server) routes() http.Handler {
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(inv)
-	})
+	}))
 
-	mux.HandleFunc("/api/stop", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/stop", csrfMiddleware(func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		if s.scanCancel != nil {
 			s.scanCancel()
@@ -178,16 +234,16 @@ func (s *Server) routes() http.Handler {
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "stopped"})
-	})
+	}))
 
-	mux.HandleFunc("/api/clear", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/clear", csrfMiddleware(func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		s.currentInv = report.NewInventory()
 		_ = s.currentInv.SaveJSON(s.inventoryFile)
 		s.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]bool{"ok": true})
-	})
+	}))
 
 	mux.HandleFunc("/api/export", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
@@ -196,17 +252,9 @@ func (s *Server) routes() http.Handler {
 		format := r.URL.Query().Get("format")
 		switch format {
 		case "md":
-			w.Header().Set("Content-Disposition", "attachment; filename=sre_inventory.md")
-			w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
-			tmpFile := s.inventoryFile + ".tmp.md"
-			_ = s.currentInv.SaveMarkdown(tmpFile)
-			http.ServeFile(w, r, tmpFile)
+			exportViaTempFile(w, "sre-export-*.md", "text/markdown; charset=utf-8", "sre_inventory.md", s.currentInv.SaveMarkdown)
 		case "csv":
-			w.Header().Set("Content-Disposition", "attachment; filename=sre_inventory.csv")
-			w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-			tmpFile := s.inventoryFile + ".tmp.csv"
-			_ = s.currentInv.SaveCSV(tmpFile)
-			http.ServeFile(w, r, tmpFile)
+			exportViaTempFile(w, "sre-export-*.csv", "text/csv; charset=utf-8", "sre_inventory.csv", s.currentInv.SaveCSV)
 		default:
 			w.Header().Set("Content-Disposition", "attachment; filename=sre_inventory.json")
 			w.Header().Set("Content-Type", "application/json")
@@ -223,7 +271,7 @@ func (s *Server) routes() http.Handler {
 		w.Write([]byte(`{"pong":true}`))
 	})
 
-	mux.HandleFunc("/api/shutdown", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/shutdown", csrfMiddleware(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"ok":true}`))
 		go func() {
@@ -232,7 +280,7 @@ func (s *Server) routes() http.Handler {
 				s.shutdownFunc()
 			}
 		}()
-	})
+	}))
 
 	return mux
 }
@@ -253,7 +301,9 @@ func Launch(ctx context.Context, inventoryFile string, host string, port int, op
 
 	srv := NewServer(inventoryFile, serverCancel)
 	httpServer := &http.Server{
-		Handler: srv.routes(),
+		Handler:           srv.routes(),
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
 	go func() {

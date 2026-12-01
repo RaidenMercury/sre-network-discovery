@@ -290,6 +290,7 @@ func (r *Runner) pushSecureRemote(ctx context.Context, endpoint string, inv *rep
 		Timeout: 10 * time.Second,
 		Transport: &http.Transport{
 			TLSClientConfig: &tls.Config{
+				MinVersion:         tls.VersionTLS12,
 				InsecureSkipVerify: false,
 			},
 		},
